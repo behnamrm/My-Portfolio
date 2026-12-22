@@ -13,7 +13,7 @@ window.CONTENT = {
       "I’m studying for a master’s in Interaction Design at Hochschule Magdeburg-Stendal. Away from the screen I like photography, art and making things by hand."
     ],
     photo: "media/behnam.jpg",
-    email: "",                     // add one to show it on the site and in the PDF
+    email: "behnamrmz@gmail.com",
     dribbble: "https://dribbble.com/Behnamrmz",
     behance: "https://www.behance.net/behnamrmz",
     linkedin: "https://www.linkedin.com/in/behnamrmz/"
