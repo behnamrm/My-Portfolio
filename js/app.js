@@ -118,7 +118,7 @@
     const roll = () => { const L = Type.LIMITS, r = k => L[k][0] + Math.random() * (L[k][1] - L[k][0]); return { w: r("w") * .9 + 4, r: r("r"), waist: r("waist"), slant: r("slant"), h: 170 + Math.random() * 60, pull: 0 }; };
     const face = (b, ch) => { const q = roll(), g = Type.glyph(ch, q); b.innerHTML = `<svg viewBox="${-60} ${-q.h - 45} ${g.W + 120} ${q.h + 90}" aria-hidden="true"><path d="${g.d}" ${Type.stroke(q)}/></svg>`; };
     const items = Array.from({ length: n }, (_, i) => {
-      const b = document.createElement("button"); b.type = "button"; b.className = "piece t" + i % 4;
+      const b = document.createElement("button"); b.type = "button"; b.className = C.shots.length ? "piece shot" : "piece t" + i % 4;
       if (C.shots.length) { b.innerHTML = `<img src="${C.shots[i].src}" alt="${C.shots[i].alt || ""}" draggable="false">`; }
       else { b.setAttribute("aria-label", `Letter ${letters[i]}. Press to redraw, arrow keys to move.`); face(b, letters[i]); }
       box.append(b);
@@ -143,7 +143,7 @@
       o.b.addEventListener("pointermove", e => { if (!o.held) return; const dx = e.clientX - lx, dy = e.clientY - ly; lx = e.clientX; ly = e.clientY; moved += Math.abs(dx) + Math.abs(dy);
         const [mx, my] = max(o); o.x = clamp(o.x + dx, 0, mx); o.y = clamp(o.y + dy, 0, my); o.vx = o.vx * .5 + dx * .5; o.vy = o.vy * .5 + dy * .5; put(o); });
       o.b.addEventListener("lostpointercapture", () => { o.held = false; if (!reduced && !raf) run(); });
-      o.b.addEventListener("click", () => { if (moved < 6 && !C.shots.length) face(o.b, letters[o.i]); moved = 0; });
+      o.b.addEventListener("click", () => { if (moved < 6) { if (C.shots.length) open(C.shots[o.i].href, "_blank", "noopener"); else face(o.b, letters[o.i]); } moved = 0; });
       o.b.addEventListener("keydown", e => { const d = { ArrowUp: [0, -24], ArrowDown: [0, 24], ArrowLeft: [-24, 0], ArrowRight: [24, 0] }[e.key]; if (!d) return; e.preventDefault(); const [mx, my] = max(o); o.x = clamp(o.x + d[0], 0, mx); o.y = clamp(o.y + d[1], 0, my); put(o); });
     });
     let w = 0; const onSize = () => { if (box.clientWidth !== w) { w = box.clientWidth; scatter(); } };
@@ -155,11 +155,11 @@
   const tag = pr => pr.sample ? `<span class="sample">Sample project</span>` : "";
   function links() {
     const l = [["Dribbble", P.dribbble], ["Behance", P.behance], ["LinkedIn", P.linkedin]].filter(a => a[1]);
-    return (P.email ? `<a class="mail" href="mailto:${P.email}">${P.email}</a>` : `<p class="mail todo">[Your email]</p>`) +
+    return (P.email ? `<a class="mail" href="mailto:${P.email}">${P.email}</a>` : "") +
       `<p class="links">${l.map(a => `<a href="${a[1]}">${a[0]}</a>`).join("")}<a href="portfolio.pdf" download>Download the PDF version</a></p>`;
   }
   function home() {
-    document.title = `${P.name}: portfolio`;
+    document.title = `${P.fullName}, ${P.role.toLowerCase()}`;
     main.innerHTML = `
     <section class="hero"><h1 class="vh">${P.name}</h1>
       <svg class="name" role="group" aria-label="${P.name}, lettering with eight controls"></svg>
@@ -168,11 +168,11 @@
     <section id="work" class="work"><h2 class="vh">Work</h2><div class="list">
       ${C.projects.map((x, i) => `<article class="item${i ? "" : " on"}"><h3><button type="button" aria-expanded="${!i}">${x.title}</button></h3>
         <div class="more"><div><p>${x.summary}</p>${tag(x)}<a class="go" href="#/${x.slug}">Read the case study<span class="vh">: ${x.title}</span></a></div></div>
-        <div class="stage" style="--stage:${x.color}"><div class="mount"></div><p class="hint">${x.hint}</p></div></article>`).join("")}
+        <div class="stage${x.dark ? " dark" : ""}" style="--stage:${x.color}"><div class="mount"></div><p class="hint">${x.hint}</p></div></article>`).join("")}
     </div></section>
-    <section id="play" class="play"><div class="play-head"><h2>Loose pieces</h2><p>${C.shots.length ? "Smaller things that never became projects. Drag them, throw them." : "Drag them, throw them, tap one to redraw it. Dribbble shots can go here."}</p></div><div class="yard"></div></section>
-    <section id="about" class="about"><h2>About</h2><div class="bio">${P.about.map(t => `<p>${t}</p>`).join("")}</div>
-      <dl>${C.experience.map(x => `<div><dt>${x.when}</dt><dd><b>${x.what}</b><br>${x.where}</dd></div>`).join("")}</dl></section>
+    <section id="play" class="play"><div class="play-head"><h2>Loose pieces</h2><p>${C.shots.length ? "Smaller ideas and concepts. Drag them, throw them, or tap one to open it on Dribbble." : "Drag them, throw them, tap one to redraw it."}</p></div><div class="yard"></div></section>
+    <section id="about" class="about"><h2>About</h2><div class="bio">${P.photo ? `<img src="${P.photo}" alt="${P.fullName}" width="900" height="700">` : ""}${P.about.map(t => `<p>${t}</p>`).join("")}</div>
+      <dl>${C.experience.map(x => `<div><dt>${x.when}</dt><dd><b>${x.what}</b><br>${x.where}</dd></div>`).join("")}${Object.entries(C.extras || {}).map(x => `<div><dt>${x[0]}</dt><dd>${x[1]}</dd></div>`).join("")}</dl></section>
     <section id="contact" class="contact"><h2>Say hello</h2>${links()}</section>`;
     const items = [...main.querySelectorAll(".item")];
     items.forEach((it, i) => {
@@ -183,22 +183,22 @@
     return () => { a(); b(); };
   }
   function caseStudy(x) {
-    document.title = `${x.title}: ${P.name}`;
+    document.title = `${x.title}: ${P.fullName}`;
     const next = C.projects[(C.projects.indexOf(x) + 1) % C.projects.length];
     main.innerHTML = `<article class="case">
       <header><h1>${x.title}</h1><div class="case-in"><p class="lede">${x.summary}</p>${tag(x)}
         <dl>${Object.entries(x.facts).map(f => `<div><dt>${f[0]}</dt><dd>${f[1]}</dd></div>`).join("")}</dl></div></header>
-      <div class="tour"><div class="stage" style="--stage:${x.color}"><div class="mount"></div><p class="hint">${x.hint}</p></div>
+      <div class="tour"><div class="stage${x.dark ? " dark" : ""}" style="--stage:${x.color}"><div class="mount"></div><p class="hint">${x.hint}</p></div>
         <div class="steps"><section class="step"><h2>The problem</h2><p>${x.problem}</p></section>
         ${x.decisions.map((d, i) => `<section class="step" data-i="${i}"><h2>${d.title}</h2><p>${d.text}</p>${x.kind === "embed" || (x.kind === "video" && !x.src) ? "" : `<button type="button" class="show">Show me</button>`}</section>`).join("")}
-        <section class="step"><h2>What happened</h2><p>${x.outcome}</p></section></div></div>
+        ${x.outcome || x.link ? `<section class="step">${x.outcome ? `<h2>What happened</h2><p>${x.outcome}</p>` : `<h2>Want the whole story?</h2>`}${x.link ? `<p><a href="${x.link.href}">${x.link.label}</a></p>` : ""}</section>` : ""}</div></div>
       <a class="next" href="#/${next.slug}"><span>Next project</span>${next.title}</a></article>`;
     const api = mountProject(main.querySelector(".mount"), x), stage = main.querySelector(".stage");
     const steps = [...main.querySelectorAll(".step[data-i]")];
     const wide = matchMedia("(min-width: 900px)");
     const io = new IntersectionObserver(es => es.forEach(e => {
       e.target.classList.toggle("now", e.isIntersecting);
-      if (e.isIntersecting && wide.matches && x.kind === "prototype") api.set(x.decisions[e.target.dataset.i].state);
+      if (e.isIntersecting && wide.matches && x.kind !== "video") api.set(x.decisions[e.target.dataset.i].state);
     }), { rootMargin: "-45% 0px -45% 0px" });
     steps.forEach(s => { io.observe(s); const b = s.querySelector(".show"); if (b) b.onclick = () => {
       api.set(x.decisions[s.dataset.i].state);

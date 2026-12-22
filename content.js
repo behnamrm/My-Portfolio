@@ -1,81 +1,120 @@
-/* ALL SITE TEXT LIVES HERE. Edit this file; the website and the PDF both read it.
-   Anything with sample: true, or in [square brackets], is a stand-in to replace. */
+/* ALL SITE TEXT LIVES HERE. The website and the PDF both read this file.
+   Empty strings and missing fields are simply not shown. */
 window.CONTENT = {
   person: {
-    name: "Behnam",               // the hero lettering is drawn for these six letters
-    role: "[Your role, e.g. Product designer]",
-    city: "[City]",
-    intro: "I design interfaces, then make them work. Don’t just look at the projects below, try them.",
-    pdfIntro: "I design interfaces, then make them work. The working versions are on the website.",
+    name: "Behnam",                // the hero lettering is drawn for these six letters
+    fullName: "Behnam Ramezani",
+    role: "Product designer",
+    city: "Magdeburg, Germany",
+    intro: "I’m a product designer in Magdeburg. I design interfaces and I build them, so don’t just look at the projects below, try them.",
+    pdfIntro: "I design interfaces and I build them. The working versions are on the website.",
     about: [
-      "[Two or three sentences about how you got here and the kind of problems you like.]",
-      "[One sentence about what you are looking for next.]"
+      "I have more than three years of experience designing and developing apps and websites, and a background in graphic design, programming and content creation.",
+      "I’m studying for a master’s in Interaction Design at Hochschule Magdeburg-Stendal. Away from the screen I like photography, art and making things by hand."
     ],
-    email: "", dribbble: "", behance: "", linkedin: ""   // full links; empty ones stay hidden
+    photo: "media/behnam.jpg",
+    email: "",                     // add one to show it on the site and in the PDF
+    dribbble: "https://dribbble.com/Behnamrmz",
+    behance: "https://www.behance.net/behnamrmz",
+    linkedin: "https://www.linkedin.com/in/behnamrmz/"
   },
   experience: [
-    { when: "[Year – now]", what: "[Role]", where: "[Company]" },
-    { when: "[Year – year]", what: "[Role]", where: "[Company]" },
-    { when: "[Year – year]", what: "[Degree or course]", where: "[School]" }
+    { when: "Now", what: "Master’s, Interaction Design", where: "Hochschule Magdeburg-Stendal" },
+    { when: "2022 – 2025", what: "UX/UI designer and web developer", where: "Abzaryar shop, Tehran. Redesigned and built a responsive online shop; over 80% task success in usability tests." },
+    { when: "2023 – 2024", what: "Product designer, freelance", where: "Research, prototyping, UI design and Webflow development." },
+    { when: "2020 – 2022", what: "Software Engineering", where: "Islamic Azad University, Tehran" },
+    { when: "2018 – 2021", what: "Graphic designer and content creator", where: "Takrazm, Tehran" }
   ],
-  /* Dribbble shots for the playground, e.g. { src: "media/shot-1.jpg", alt: "..." }.
-     While this is empty the playground uses lettering instead. */
-  shots: [],
+  extras: {
+    Tools: "Figma, Framer, Webflow, Photoshop, Illustrator, Premiere, Unity, Cursor, Antigravity",
+    Code: "HTML, CSS, JavaScript, Python, C++",
+    Languages: "Persian (native), German (C1), English (B2)"
+  },
+  /* Playground pictures. Tapping one opens its link. */
+  shots: [
+    ["weather-watch", "Weather on your wrist", "25659955-Simple-weather-app-apple-watch"],
+    ["airport-kiosk", "Smart kiosk for Berlin airport", "25803807-Airport-s-smart-kiosk-Berlin"],
+    ["visit-iran", "Visit Iran, an XR experience", "26124375-Visit-Iran-XR-experience"],
+    ["instagram-95", "Instagram on Windows 95", "15747202-Instagram-on-windows95"],
+    ["ar-habits", "AR habit maker for Meta Quest", "25398873-AR-VR-Habit-maker-app-meta-quest"],
+    ["shopping-watch", "Shopping checklist on a watch", "25702498-Shopping-experience-checklists"],
+    ["meet-your-food", "Meet your food", "26124371-Meet-your-Food"],
+    ["airbnb-spotify", "Airbnb in the style of Spotify", "15769077-Airbnb-with-Spotify-style"],
+    ["language-watch", "Language learning on a watch", "25732856-Language-learning-with-apple-watch"],
+    ["habit-watch", "Habit tracker on a watch", "25719197-Habit-making-tracker"]
+  ].map(s => ({ src: `media/shots/${s[0]}.jpg`, alt: s[1], href: "https://dribbble.com/shots/" + s[2] })),
   /* kind: "prototype" (proto: a name from js/prototypes.js)
+           "screens"   (screens: [{ src, alt }], wide: true for desktop)
            "video"     (src: "media/film.mp4", poster: "media/film.jpg")
-           "embed"     (src: a Figma or other prototype embed link) */
+           "embed"     (src: a Figma or other prototype embed link)
+     dark: true gives light text on a dark color.
+     outcome: what changed. Left out below until you write it. */
   projects: [
     {
-      slug: "night-bus", title: "Night Bus", sample: true, kind: "prototype", proto: "bus",
-      color: "#1d1b4b", summary: "A bus app that tells you what to do next, not where every bus is.",
-      hint: "Drag the time bar to ride the bus home.",
-      facts: { Role: "[Your role]", Year: "[Year]", Team: "[Who you worked with]" },
-      problem: "Late at night, people do not want a timetable. They want to know if they can finish their drink. This sample shows how a case study can answer one question at a time.",
+      slug: "habit-land", title: "Habit Land", kind: "prototype", proto: "habits", color: "#f3a45b",
+      summary: "A platform that helps people build good habits and break bad ones.",
+      hint: "Start a session. Then try to win the challenge.",
+      facts: { Work: "UX/UI design" },
+      link: { label: "Full case study on Behance", href: "https://www.behance.net/gallery/243752181/UX-Case-Study-(Habit-Land)" },
+      problem: "Good habits are hard to keep and bad ones are hard to break. Habit Land breaks them into short sessions, counts the days, and lets you do it together with other people.",
       decisions: [
-        { title: "Say when to leave", text: "The first screen gives one number: minutes until you need to stand up. The walk to the stop is already counted.", state: { t: 0.08 } },
-        { title: "Change the verb, keep the layout", text: "When it is time to go, only the words and the marker change. Nobody has to learn a second screen on a dark street.", state: { t: 0.32 } },
-        { title: "Let people stop checking", text: "On board, the app counts stops and promises a warning, so the phone can go back in a pocket.", state: { t: 0.62 } },
-        { title: "Warn one stop early", text: "The screen turns bright at the stop before yours. You notice it from the corner of your eye.", state: { t: 0.9 } }
-      ],
-      outcome: "[What changed after launch: a number, a quote, or what you learned.]"
+        { title: "A habit is a 25 minute session", text: "Each habit has one button. Press Start and the session runs (it is sped up here).", state: { tab: "habits", done: 3 } },
+        { title: "The ring fills, the streak grows", text: "Finish the last session of the day and the ring closes. The streak counts the days in a row.", state: { tab: "habits", done: 4 } },
+        { title: "Challenges put you next to others", text: "Every session earns points on a shared leaderboard. One more session of watercolour and you pass the person above you.", state: { tab: "challenges", pts: 440 } }
+      ]
     },
     {
-      slug: "loaf", title: "Loaf", sample: true, kind: "prototype", proto: "loaf",
-      color: "#c8d96f", summary: "A bread timer that starts from your kitchen’s temperature.",
-      hint: "Turn the dial. Warm dough rises faster.",
-      facts: { Role: "[Your role]", Year: "[Year]", Team: "[Who you worked with]" },
-      problem: "Recipes say “leave it for four hours”, but dough follows temperature, not the clock. This sample shows a project built around a single control.",
+      slug: "detris", title: "Detris", kind: "prototype", proto: "detris", color: "#5b2a86", dark: true,
+      summary: "Tetris and German lessons in one game. The blocks are words.",
+      hint: "Press Missions to play. Arrow keys work too.",
+      facts: { Work: "Concept, UI design" },
+      link: { label: "See the shot on Dribbble", href: "https://dribbble.com/shots/25451696-Detris-mix-of-tetris-and-german-learning-DE" },
+      problem: "Learning vocabulary usually means flashcards. Detris hides the repetition inside a game people already know how to play.",
       decisions: [
-        { title: "One dial, one answer", text: "You set the only thing you can measure, the room. The app gives back the only thing you need, a time.", state: { temp: 21, fridge: false } },
-        { title: "Show the dough, not a progress bar", text: "The loaf swells as the room warms up, so the link between heat and speed is visible before it is explained.", state: { temp: 29, fridge: false } },
-        { title: "Make the fridge a way out", text: "Plans change. One switch slows everything down and moves the bake to tomorrow.", state: { temp: 24, fridge: true } }
-      ],
-      outcome: "[What changed after launch: a number, a quote, or what you learned.]"
+        { title: "Two ways in", text: "Missions are for playing alone, Multiplayer is for playing against someone else.", state: { view: "menu" } },
+        { title: "Words are the blocks", text: "Each falling piece is a German word. To place it you have to look at every letter. Fill a row to clear it.", state: { view: "game" } },
+        { title: "Then a quick question", text: "Multiplayer adds a round of questions in German, with four answers to choose from.", state: { view: "quiz" } }
+      ]
     },
     {
-      slug: "even", title: "Even", sample: true, kind: "prototype", proto: "even",
-      color: "#ff8f6b", summary: "Split a dinner bill by tapping what you ate.",
-      hint: "Pick a person, then tap their dishes.",
-      facts: { Role: "[Your role]", Year: "[Year]", Team: "[Who you worked with]" },
-      problem: "Splitting equally is quick and unfair. Splitting exactly is fair and slow. This sample shows a flow where the detail is in the interaction.",
+      slug: "construction", title: "Construction App", kind: "screens", color: "#8cc4ec",
+      screens: [{ src: "media/work/construction-home.png", alt: "Home screen in Persian: last test result, next test date, and tiles for the concrete lab, regulations, standards and exams" }, { src: "media/work/construction-lab.png", alt: "Lab screen in Persian: live water pool temperature, humidity and room temperature" }],
+      summary: "One app for construction companies, lab managers and their customers.",
+      hint: "Tap the screen to switch. The second one scrolls.",
+      facts: { Work: "UX/UI design", Interface: "Persian, right to left" },
+      link: { label: "Full case study on Behance", href: "https://www.behance.net/gallery/244018019/Construction-App-Case-Study" },
+      problem: "Construction companies, lab managers and customers had to work together on paper. This app moved all of those paper processes into one digital platform.",
       decisions: [
-        { title: "Start with the receipt", text: "The bill already looks like a list, so the list is the interface. There is no separate form.", state: { active: 0, shares: [[], [], [], []] } },
-        { title: "People are colours", text: "Pick a person and tap what they ate. Each dish carries the colours of whoever shared it.", state: { active: 1, shares: [[0], [1], [], []] } },
-        { title: "Sharing needs no maths", text: "Tap a dish for a second person and it divides itself. The totals always add up to the bill.", state: { active: 2, shares: [[0], [1], [2], [0, 1, 2]] } }
-      ],
-      outcome: "[What changed after launch: a number, a quote, or what you learned.]"
+        { title: "Results come first", text: "The top of the home screen shows the last test result and the date of the next test, with a switch for reminders. The lab, regulations and standards sit below.", state: { i: 0 } },
+        { title: "The lab, live", text: "Lab managers see the temperature of the water pool, the humidity and the room temperature. Green and red marks show which pools need attention.", state: { i: 1 } }
+      ]
     },
     {
-      slug: "film", title: "Your film", sample: true, kind: "video", src: "", poster: "",
-      color: "#8fd0c4", summary: "A place for a project that is better watched than used.",
-      hint: "Add an MP4 to the media folder and name it in content.js.",
-      facts: { Role: "[Your role]", Year: "[Year]", Team: "[Who you worked with]" },
-      problem: "[What was the situation, and why did it matter?]",
+      slug: "otto", title: "Otto Website", kind: "screens", wide: true, color: "#c3d5cf",
+      screens: [{ src: "media/work/otto.jpg", alt: "Redesigned Otto home page with a search bar, popular categories and rows of deals" }],
+      summary: "A redesign concept for one of Germany’s best-known online shops.",
+      hint: "Tap to move around the page.",
+      facts: { Work: "UI redesign concept" },
+      link: { label: "See the shot on Dribbble", href: "https://dribbble.com/shots/25827518-Online-Shop-redesign-Otto-website" },
+      problem: "Otto is one of the most famous online shops in Germany and Europe. I found some problems in the experience that could be solved, and redrew the home page to solve them.",
       decisions: [
-        { title: "[First decision]", text: "[What you chose, what you turned down, and why. Add at: 12 to jump the video to second 12.]", state: { at: 0 } },
-        { title: "[Second decision]", text: "[Same again. Three or four decisions are plenty.]", state: { at: 0 } }
-      ],
-      outcome: "[What changed after launch: a number, a quote, or what you learned.]"
+        { title: "The whole page", text: "Search on top, then popular categories, then products. Three layers, each with one job.", state: { z: [50, 50, 1] } },
+        { title: "Search and categories together", text: "The search bar gets most of the width. The most used categories are one click away underneath it.", state: { z: [50, 0, 1.9] } },
+        { title: "Deals you can compare", text: "The discount, the new price and the old price sit in the same place on every card.", state: { z: [20, 52, 2.1] } }
+      ]
+    },
+    {
+      slug: "accounting", title: "Accounting App", kind: "screens", color: "#8fd6bd",
+      screens: [{ src: "media/work/accounting-home.png", alt: "Home screen in Persian: total capital, customers, profit and recent transactions" }, { src: "media/work/accounting-received.png", alt: "Payments received screen in Persian: daily, weekly, monthly and yearly filters above a list" }],
+      summary: "Accounting and warehousing for a company’s sellers, without the manual entry.",
+      hint: "Tap the screen to switch.",
+      facts: { Work: "UX/UI design", Interface: "Persian, right to left" },
+      link: { label: "Full case study on Behance", href: "https://www.behance.net/gallery/244431735/Accounting-and-Warehousing-App" },
+      problem: "Sellers used to enter every piece of customer and transaction data by hand. Moving that into an app was challenging because there was so much data.",
+      decisions: [
+        { title: "The balance, then the details", text: "Total capital is the largest number on the home screen. Profit, customers and assets follow, and the latest transactions fill the rest.", state: { i: 0 } },
+        { title: "Filter by time", text: "Payments received can be viewed by day, week, month or year. The large red button adds a new one.", state: { i: 1 } }
+      ]
     }
   ]
 };

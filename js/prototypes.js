@@ -1,131 +1,122 @@
 /* Working prototypes. Each one is a function (root) => ({ set(state) }).
    set() lets a case study move the prototype to the moment being discussed. */
 (function () {
-  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
-  const still = () => window.PRINT || matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  // Moves a number to a target so state changes can be followed by eye.
-  function glide(get, put) {
-    let id;
-    return { stop() { cancelAnimationFrame(id); }, to(v) {
-      cancelAnimationFrame(id);
-      if (still()) return put(v);
-      const a = get(), t0 = performance.now();
-      (function step(now) {
-        const k = clamp((now - t0) / 700, 0, 1), e = 1 - Math.pow(1 - k, 3);
-        put(a + (v - a) * e); if (k < 1) id = requestAnimationFrame(step);
-      })(t0);
-    } };
-  }
-
-  function bus(root) {
-    root.innerHTML = `<div class="bus">
-      <p class="bus-line">Line 7 to Harbour</p>
-      <p class="bus-say"></p><p class="bus-sub"></p>
-      <svg viewBox="0 0 260 270" aria-hidden="true">
-        <path class="walk" d="M30 250 C40 225 62 226 70 205"/>
-        <path class="route" d="M70 205 C95 150 30 130 80 95 S190 130 190 75 S215 30 235 22"/>
-        <g class="stops"></g>
-        <circle class="home" cx="235" cy="22" r="9"/>
-        <circle class="me" r="8"/><rect class="van" x="-13" y="-8" width="26" height="16" rx="5"/>
-      </svg>
-      <label><span class="bus-time"></span><input type="range" min="0" max="1000" aria-label="Time"></label></div>`;
-    const q = s => root.querySelector(s), box = q(".bus"), walk = q(".walk"), route = q(".route"), input = q("input");
-    const LW = walk.getTotalLength(), LR = route.getTotalLength(), stops = [0, .2, .4, .6, .8];
-    q(".stops").innerHTML = stops.map(s => { const p = route.getPointAtLength(LR * s); return `<circle cx="${p.x}" cy="${p.y}" r="5"/>`; }).join("");
-    let t = 0;
-    // 0–.2 wait, .2–.42 walk, .42–1 ride. The whole trip is 40 minutes.
-    function put(v) {
-      t = clamp(v, 0, 1); input.value = t * 1000;
-      const min = Math.round(t * 40), ride = clamp((t - .42) / .58, 0, 1), on = t >= .42;
-      const me = on ? route.getPointAtLength(LR * ride) : walk.getPointAtLength(LW * clamp((t - .2) / .22, 0, 1));
-      const van = route.getPointAtLength(LR * ride);
-      q(".me").setAttribute("transform", `translate(${me.x} ${me.y})`); q(".me").style.opacity = on ? 0 : 1;
-      q(".van").setAttribute("transform", `translate(${van.x} ${van.y})`); q(".van").style.opacity = t > .3 ? 1 : 0;
-      const left = stops.filter(s => s > ride).length + 1;
-      let say, sub;
-      if (t < .2) { const n = Math.max(1, 8 - min); say = `Leave in ${n} min`; sub = "Finish your drink. The walk is counted."; }
-      else if (t < .42) { say = "Walk now"; sub = `${Math.max(1, 17 - min)} min until the bus. You will make it.`; }
-      else if (ride < .8) { say = `${left} stops to go`; sub = "Put your phone away. We will buzz you."; }
-      else if (t < 1) { say = "Get off next"; sub = "Your stop is Harbour."; }
-      else { say = "You are home"; sub = "Good night."; }
-      q(".bus-say").textContent = say; q(".bus-sub").textContent = sub;
-      box.classList.toggle("alert", ride >= .8 && t < 1);
-      const c = 23 * 60 + 40 + min; q(".bus-time").textContent = `${String(Math.floor(c / 60) % 24).padStart(2, "0")}:${String(c % 60).padStart(2, "0")}`;
-      input.setAttribute("aria-valuetext", say);
-    }
-    const g = glide(() => t, put);
-    input.addEventListener("input", () => { g.stop(); put(input.value / 1000); });
-    put(.08);
-    return { set: s => g.to(s.t) };
-  }
-
-  function loaf(root) {
-    const ticks = Array.from({ length: 13 }, (_, i) => { const a = (-135 + i * 22.5) * Math.PI / 180; const s = Math.sin(a), c = -Math.cos(a);
-      return `<line x1="${s * 88}" y1="${c * 88}" x2="${s * 98}" y2="${c * 98}"/>`; }).join("");
-    root.innerHTML = `<div class="loaf">
-      <p class="loaf-q">Dough mixed at 08:00</p><p class="loaf-a"></p><p class="loaf-d"></p>
-      <svg class="dough" viewBox="0 0 260 130" aria-hidden="true"><path class="bowl" d="M40 70H220C216 108 180 122 130 122S44 108 40 70Z"/><path class="puff"/></svg>
-      <svg class="dial" viewBox="-110 -110 220 220" role="slider" tabindex="0" aria-label="Room temperature" aria-valuemin="18" aria-valuemax="30">
-        <g class="ticks">${ticks}</g><circle class="knob" r="78"/><g class="needle"><circle cy="-58" r="9"/></g><text text-anchor="middle" y="12"></text></svg>
-      <button class="fridge" type="button" role="switch"><span>Move to fridge</span><i></i></button></div>`;
-    const q = s => root.querySelector(s), dial = q(".dial"), sw = q(".fridge");
-    let temp = 21, fridge = false;
-    function put(v) {
-      temp = clamp(v, 18, 30);
-      const T = Math.round(temp), hrs = fridge ? 26 : 9 * Math.pow(2, -(temp - 18) / 6);
-      const mins = Math.round((8 + hrs) * 60 / 5) * 5, h = Math.floor(mins / 60);
-      q(".loaf-a").textContent = `${String(h % 24).padStart(2, "0")}:${String(mins % 60).padStart(2, "0")}`;
-      q(".loaf-d").textContent = h >= 24 ? "Bake tomorrow" : "Ready to bake today";
-      const up = fridge ? 6 : 14 + (temp - 18) * 4;
-      q(".puff").setAttribute("d", `M46 72C46 ${72 - up} 88 ${70 - up} 130 ${70 - up}S214 ${72 - up} 214 72Z`);
-      q(".needle").setAttribute("transform", `rotate(${-135 + (temp - 18) * 22.5})`);
-      q("text").textContent = T + "°"; dial.setAttribute("aria-valuenow", T); dial.setAttribute("aria-valuetext", T + " degrees");
-      sw.setAttribute("aria-checked", fridge); q(".loaf").classList.toggle("cold", fridge);
-    }
-    const g = glide(() => temp, put);
-    const point = e => { const b = dial.getBoundingClientRect();
-      let a = Math.atan2(e.clientX - b.x - b.width / 2, -(e.clientY - b.y - b.height / 2)) * 180 / Math.PI;
-      put(18 + (clamp(a, -135, 135) + 135) / 22.5); };
-    dial.addEventListener("pointerdown", e => { g.stop(); dial.setPointerCapture(e.pointerId); point(e); });
-    dial.addEventListener("pointermove", e => { if (dial.hasPointerCapture(e.pointerId)) point(e); });
-    dial.addEventListener("keydown", e => { const d = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1 }[e.key]; if (d) { e.preventDefault(); g.stop(); put(Math.round(temp) + d); } });
-    sw.addEventListener("click", () => { fridge = !fridge; put(temp); });
-    put(21);
-    return { set(s) { fridge = !!s.fridge; g.to(s.temp); } };
-  }
-
-  function even(root) {
-    const people = ["Ana", "Joon", "Sol"], dishes = [["Dumplings", 9], ["Mushroom noodles", 14], ["Fish curry", 17], ["Bottle of wine", 24]];
-    root.innerHTML = `<div class="even"><p class="even-h">Who had what?</p>
-      <div class="who" role="group" aria-label="Person">${people.map((p, i) => `<button type="button" data-p="${i}">${p}<b></b></button>`).join("")}</div>
-      <ul>${dishes.map((d, i) => `<li><button type="button" data-d="${i}"><span>${d[0]}</span><span>€${d[1]}</span><i></i></button></li>`).join("")}</ul>
-      <p class="rest"></p></div>`;
-    let active = 0, shares = [[0], [], [], []];
+  // Habit Land, rebuilt from the My habits and Challenges screens.
+  function habits(root) {
+    const others = [["Marc Fischer", 600], ["Leila Niazi", 550], ["Aidin Mansoori", 490], ["Maryam Azizi", 350], ["Natalie Sam", 300]];
+    let tab = "habits", done = 3, pts = 440, timer = 0, left = 0;
+    root.innerHTML = `<div class="hl"><p class="hl-t"></p><div class="hl-main"></div>
+      <div class="hl-nav"><button type="button" data-tab="habits">My habits</button><button type="button" data-tab="challenges">Challenges</button></div></div>`;
+    const q = s => root.querySelector(s);
+    const label = () => timer ? `${String(left).padStart(2, "0")}:00` : "Start (25m)";
+    const ring = (n, of) => `<svg class="ring" viewBox="0 0 48 48" role="img" aria-label="${n} of ${of} done"><circle cx="24" cy="24" r="19"/><circle class="v" cx="24" cy="24" r="19" pathLength="100" stroke-dasharray="${100 * n / of} 100"/><text x="24" y="29" text-anchor="middle">${n}/${of}</text></svg>`;
     function draw() {
-      const tot = [0, 0, 0]; let rest = 0;
-      shares.forEach((s, i) => s.length ? s.forEach(p => tot[p] += dishes[i][1] / s.length) : rest += dishes[i][1]);
-      root.querySelectorAll("[data-p]").forEach((b, i) => { b.setAttribute("aria-pressed", i === active); b.lastChild.textContent = "€" + tot[i].toFixed(2); });
-      root.querySelectorAll("[data-d]").forEach((b, i) => {
-        b.setAttribute("aria-pressed", shares[i].includes(active));
-        b.lastChild.innerHTML = [...shares[i]].sort().map(p => `<em class="c${p}"></em>`).join("");
-      });
-      root.querySelector(".rest").textContent = rest ? `€${rest} still to claim` : "All settled";
-      root.firstChild.classList.toggle("done", !rest);
+      const full = done >= 4;
+      q(".hl-t").textContent = tab === "habits" ? "My habits" : "Challenges";
+      root.querySelectorAll("[data-tab]").forEach(b => b.setAttribute("aria-pressed", b.dataset.tab === tab));
+      if (tab === "habits") q(".hl-main").innerHTML = `<div class="days" aria-hidden="true">${["Fri", "Sat", "Sun", "Mon", "Tue"].map((d, i) => `<span class="${i ? "" : "on"}">${d}<b>${27 + i}</b></span>`).join("")}</div>
+        <div class="card"><div><b>Learning English</b><em>${full ? 36 : 35} days</em></div>${ring(done, 4)}<button type="button" class="go-b" ${full ? "disabled" : ""}>${full ? "Done" : label()}</button></div>
+        <div class="card"><div><b>Reading Book</b><em>48 days</em></div>${ring(6, 6)}<button type="button" class="go-b" disabled>Done</button></div>`;
+      else {
+        const rows = [...others, ["You", pts]].sort((x, y) => y[1] - x[1]);
+        q(".hl-main").innerHTML = `<div class="card tall"><div><b>Learning Watercolor</b><em>35 days</em></div><button type="button" class="go-b">${label()}</button>
+          <ol>${rows.map((r, i) => `<li class="${r[0] === "You" ? "you" : ""}"><i>${i + 1}</i>${r[0]}<b>${r[1]}pt</b></li>`).join("")}</ol></div>
+          <p class="hl-say" aria-live="polite">${rows[0][0] === "You" ? "First place!" : "+60 points for each session"}</p>`;
+      }
+    }
+    const stop = () => { clearInterval(timer); timer = 0; };
+    root.addEventListener("click", e => {
+      const b = e.target.closest("button"); if (!b) return;
+      if (b.dataset.tab) { stop(); tab = b.dataset.tab; draw(); q(`[data-tab=${tab}]`).focus({ preventScroll: true }); return; }
+      if (timer) return;
+      left = 25;
+      timer = setInterval(() => {
+        if (!root.isConnected) return stop();
+        if (--left > 0) { const g = q(".go-b"); g.textContent = label(); return; }
+        stop(); if (tab === "habits") done++; else pts += 60; draw();
+      }, 60);
+      q(".go-b").textContent = label();
+    });
+    draw();
+    return { set(s) { stop(); tab = s.tab; if (s.done != null) done = s.done; if (s.pts != null) pts = s.pts; draw(); } };
+  }
+
+  // Detris: falling German words on a 10 by 15 grid.
+  function detris(root) {
+    const COLS = 10, ROWS = 15, WORDS = ["HAUS", "BROT", "HUND", "TEE", "KATZE", "APFEL", "MILCH", "BUCH", "TISCH", "EI", "ZUG", "BAUM"];
+    const START = ["..........", "..........", "..........", "..........", "..........", "..........", "..........", "..........", "..........", "..........", ".......T..", "S......A..", "PBLAU..G..", "IWASSER...", "EGARTEN..."];
+    let view = "menu", grid, piece, bag, score = 0, timer = 0, picked = null;
+    root.innerHTML = `<div class="dt" tabindex="-1"></div>`;
+    const box = root.firstChild;
+    const cells = (p = piece) => [...p.w].map((ch, i) => [p.x + (p.v ? 0 : i), p.y + (p.v ? i : 0), ch]);
+    const fits = p => cells(p).every(([x, y]) => x >= 0 && x < COLS && y >= 0 && y < ROWS && !grid[y][x]);
+    const next = () => { if (!bag.length) bag = [...WORDS]; piece = { w: bag.shift(), x: 3, y: 0, v: false }; return fits(piece); };
+    const stop = () => { clearInterval(timer); timer = 0; };
+    function begin(run) { stop(); grid = START.map(r => [...r].map(c => c === "." ? "" : c)); bag = [...WORDS]; score = 0; view = "game"; next(); if (!run) piece.y = 4; draw(); if (run) timer = setInterval(() => { if (!root.isConnected) return stop(); down(); }, 650); }
+    const move = d => { const p = { ...piece, ...d }; if (fits(p)) { piece = p; paint(); return true; } return false; };
+    function down() {
+      if (move({ y: piece.y + 1 })) return true;
+      cells().forEach(([x, y, ch]) => grid[y][x] = ch);
+      const kept = grid.filter(r => r.some(c => !c)), n = ROWS - kept.length;
+      score += 10 + n * 100; grid = [...Array.from({ length: n }, () => Array(COLS).fill("")), ...kept];
+      if (!next()) { stop(); view = "over"; draw(); } else paint();
+      return false;
+    }
+    function act(k) {
+      if (!timer) return begin(true);
+      if (k === "l") move({ x: piece.x - 1 }); if (k === "r") move({ x: piece.x + 1 });
+      if (k === "t") { const v = !piece.v, len = piece.w.length; move({ v, x: v ? piece.x : Math.min(piece.x, COLS - len) }); }
+      if (k === "d") while (down());
+    }
+    function paint() {
+      const f = box.querySelector(".field"); if (!f) return;
+      const live = new Map(cells().map(([x, y, ch]) => [y * COLS + x, ch]));
+      f.innerHTML = grid.map((r, y) => r.map((c, x) => { const l = live.get(y * COLS + x); return `<i class="${l ? "live" : c ? "set" : ""}">${l || c}</i>`; }).join("")).join("");
+      box.querySelector(".pt").textContent = score + " pt";
+    }
+    function draw() {
+      if (view === "menu" || view === "over") box.innerHTML = `<p class="logo" aria-label="Detris">${[..."Detris"].map(c => `<span>${c}</span>`).join("")}</p>${view === "over" ? `<p class="over-t">Game over: ${score} pt</p>` : ""}
+        <button type="button" class="big m" data-a="play">${view === "over" ? "Play again" : "Missions"}</button><button type="button" class="big g" data-a="quiz">Multiplayer</button>`;
+      else if (view === "game") { box.innerHTML = `<p class="top"><button type="button" data-a="menu">Menu</button><span class="pt"></span></p><div class="field" role="img" aria-label="Game field"></div>
+        <div class="keys">${[["l", "Left", "M15 5L8 12L15 19"], ["t", "Turn", "M18 8A8 8 0 1 0 20 13M19 3V8H14"], ["d", "Drop", "M12 4V19M6 13L12 19L18 13"], ["r", "Right", "M9 5L16 12L9 19"]].map(k => `<button type="button" data-k="${k[0]}" aria-label="${k[1]}"><svg viewBox="0 0 24 24"><path d="${k[2]}"/></svg></button>`).join("")}</div>`; paint(); }
+      else box.innerHTML = `<p class="top"><button type="button" data-a="menu">Menu</button><span>1 of 6</span></p><p class="ask">Was ist die Hauptstadt von Deutschland?</p>
+        <div class="ans">${["Berlin", "London", "Milan", "Paris"].map((c, i) => `<button type="button" data-c="${i}" class="${picked == null ? "" : i === 0 ? "yes" : i === picked ? "no" : ""}">${c}</button>`).join("")}</div>
+        <p class="dots" aria-live="polite">${picked == null ? "Pick an answer" : picked ? "Leider falsch. Berlin!" : "Richtig!"}</p>`;
     }
     root.addEventListener("click", e => {
       const b = e.target.closest("button"); if (!b) return;
-      if (b.dataset.p) active = +b.dataset.p;
-      if (b.dataset.d) { const s = shares[b.dataset.d], k = s.indexOf(active); k < 0 ? s.push(active) : s.splice(k, 1); }
-      draw();
+      if (b.dataset.k) return act(b.dataset.k);
+      if (b.dataset.c) { picked = +b.dataset.c; draw(); return; }
+      if (b.dataset.a === "play") begin(true); if (b.dataset.a === "menu") { stop(); view = "menu"; draw(); } if (b.dataset.a === "quiz") { stop(); picked = null; view = "quiz"; draw(); }
+      box.focus({ preventScroll: true });
     });
+    box.addEventListener("keydown", e => { if (view !== "game") return; const k = { ArrowLeft: "l", ArrowRight: "r", ArrowUp: "t", ArrowDown: "d" }[e.key]; if (k) { e.preventDefault(); act(k); } });
     draw();
-    return { set(s) { active = s.active; shares = s.shares.map(a => [...a]); draw(); } };
+    return { set(s) { stop(); picked = null; if (s.view === "game") begin(false); else { view = s.view; draw(); } } };
   }
 
-  const makers = { bus, loaf, even };
+  // Real screens. Phone screens switch on tap; wide ones zoom between regions.
+  function screens(el, pr) {
+    let i = 0;
+    if (pr.wide) {
+      const zs = pr.decisions.map(d => d.state.z);
+      el.innerHTML = `<button type="button" class="wide" aria-label="Move to the next part of the page"><img src="${pr.screens[0].src}" alt="${pr.screens[0].alt}"></button>`;
+      const img = el.querySelector("img"), put = z => { img.style.transformOrigin = `${z[0]}% ${z[1]}%`; img.style.transform = `scale(${z[2]})`; };
+      el.firstChild.onclick = () => put(zs[i = (i + 1) % zs.length]);
+      return { set(s) { i = Math.max(0, zs.indexOf(s.z)); put(s.z); } };
+    }
+    el.innerHTML = `<div class="device shots-d">${pr.screens.map((s, n) => `<button type="button" aria-label="Next screen. ${s.alt}"><img src="${s.src}" alt=""></button>`).join("")}</div>`;
+    const all = [...el.querySelectorAll("button")], put = n => { i = n; all.forEach((b, k) => { b.classList.toggle("on", k === n); b.tabIndex = k === n ? 0 : -1; }); };
+    all.forEach(b => b.onclick = () => { put((i + 1) % all.length); all[i].focus({ preventScroll: true }); });
+    put(0);
+    return { set: s => put(s.i) };
+  }
+
+  const makers = { habits, detris };
   window.mountProject = function (el, pr) {
     if (pr.kind === "prototype") { const d = document.createElement("div"); d.className = "device"; el.append(d); return makers[pr.proto](d); }
+    if (pr.kind === "screens") return screens(el, pr);
     if (pr.kind === "embed" && pr.src) { el.innerHTML = `<iframe class="embed" src="${pr.src}" title="${pr.title} prototype" loading="lazy" allowfullscreen></iframe>`; return { set() {} }; }
     if (pr.src) {
       el.innerHTML = `<video class="film" src="${pr.src}" ${pr.poster ? `poster="${pr.poster}"` : ""} controls playsinline preload="metadata"></video>`;
