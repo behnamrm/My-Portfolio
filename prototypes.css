@@ -46,7 +46,6 @@
 .shots-d img{width:100%;display:block}
 .wide{border:7px solid #17131a;border-radius:16px;padding:0;overflow:hidden;cursor:pointer;width:100%;max-width:680px;background:#fff;display:block}
 .wide img{width:100%;display:block;transition:transform .8s cubic-bezier(.2,.8,.2,1),transform-origin .8s cubic-bezier(.2,.8,.2,1)}
-.film{width:100%;max-width:760px;aspect-ratio:16/10;background:#17302c;border-radius:12px;display:block}
-.film.empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:#d6f2ec;font-weight:600}
-.film.empty svg{width:64px;fill:currentColor}.film.empty p{margin:0}
-.embed{width:100%;height:min(620px,75vh);border:0;border-radius:12px;background:#fff}
+.film{width:100%;max-width:680px;max-height:70vh;object-fit:contain;display:block;border-radius:10px}
+.film.empty{aspect-ratio:16/10;display:grid;place-items:center;border:2px dashed;font-weight:500}.film.empty p{margin:0}
+.embed{width:100%;height:min(620px,75vh);border:0;border-radius:10px;background:#fff}

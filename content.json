@@ -1,0 +1,451 @@
+{
+  "person": {
+    "name": "Behnam Ramezani",
+    "role": "Product designer in Magdeburg",
+    "intro": "I design interfaces and I build them, so most of what you see here can be used, not just looked at.",
+    "photo": "media/behnam-cutout.webp",
+    "about": "I have more than three years of experience designing and developing apps and websites, and a background in graphic design, programming and content creation.\n\nI’m studying for a master’s in Interaction Design at Hochschule Magdeburg-Stendal. Away from the screen I like photography, art and making things by hand.",
+    "email": "behnamrmz@gmail.com",
+    "linkedin": "https://www.linkedin.com/in/behnamrmz/",
+    "dribbble": "https://dribbble.com/Behnamrmz",
+    "behance": "https://www.behance.net/behnamrmz"
+  },
+  "filters": [
+    {
+      "id": "top",
+      "label": "Top projects"
+    },
+    {
+      "id": "company",
+      "label": "Companies"
+    },
+    {
+      "id": "university",
+      "label": "University"
+    },
+    {
+      "id": "redesign",
+      "label": "Redesigns"
+    }
+  ],
+  "projects": [
+    {
+      "slug": "habit-land",
+      "title": "Habit Land",
+      "summary": "A platform that helps people build good habits and break bad ones.",
+      "groups": [
+        "top",
+        "university"
+      ],
+      "kind": "prototype",
+      "proto": "habits",
+      "color": "#f3a45b",
+      "dark": false,
+      "hint": "Start a session. Then try to win the challenge.",
+      "facts": [
+        {
+          "label": "Work",
+          "text": "UX/UI design"
+        }
+      ],
+      "problem": "Good habits are hard to keep and bad ones are hard to break. Habit Land breaks them into short sessions, counts the days, and lets you do it together with other people.",
+      "question": {
+        "q": "What would keep you going with a new habit?",
+        "options": [
+          {
+            "a": "Not breaking my streak",
+            "reply": "Then the day counter is for you. It goes up every time you finish the day’s sessions.",
+            "show": 2
+          },
+          {
+            "a": "Other people",
+            "reply": "Then you’d live in Challenges, where every session moves you up a shared leaderboard.",
+            "show": 3
+          },
+          {
+            "a": "Making it small",
+            "reply": "That’s why a habit here is just one 25 minute session at a time.",
+            "show": 1
+          }
+        ]
+      },
+      "steps": [
+        {
+          "title": "A habit is a 25 minute session",
+          "text": "Each habit has one button. Press Start and the session runs (it is sped up here).",
+          "moment": "start"
+        },
+        {
+          "title": "The ring fills, the streak grows",
+          "text": "Finish the last session of the day and the ring closes. The streak counts the days in a row.",
+          "moment": "done"
+        },
+        {
+          "title": "Challenges put you next to others",
+          "text": "Every session earns points on a shared leaderboard. One more session of watercolour and you pass the person above you.",
+          "moment": "challenge"
+        }
+      ],
+      "sections": [],
+      "outcome": "",
+      "linkLabel": "Full case study on Behance",
+      "link": "https://www.behance.net/gallery/243752181/UX-Case-Study-(Habit-Land)"
+    },
+    {
+      "slug": "detris",
+      "title": "Detris",
+      "summary": "Tetris and German lessons in one game. The blocks are words.",
+      "groups": [
+        "top",
+        "university"
+      ],
+      "kind": "prototype",
+      "proto": "detris",
+      "color": "#5b2a86",
+      "dark": true,
+      "hint": "Press Missions to play. Arrow keys work too.",
+      "facts": [
+        {
+          "label": "Work",
+          "text": "Concept, UI design"
+        }
+      ],
+      "problem": "Learning vocabulary usually means flashcards. Detris hides the repetition inside a game people already know how to play.",
+      "question": {
+        "q": "Quick test. What does “Tisch” mean?",
+        "options": [
+          {
+            "a": "Fish",
+            "reply": "Close in sound, but fish is “Fisch”. Tisch is a table, and it’s one of the falling words.",
+            "show": 2
+          },
+          {
+            "a": "Table",
+            "reply": "Richtig! It’s one of the words that falls in the game.",
+            "show": 2
+          },
+          {
+            "a": "Door",
+            "reply": "Door is “Tür”. Tisch is a table, and it’s one of the falling words.",
+            "show": 2
+          }
+        ]
+      },
+      "steps": [
+        {
+          "title": "Two ways in",
+          "text": "Missions are for playing alone, Multiplayer is for playing against someone else.",
+          "moment": "menu"
+        },
+        {
+          "title": "Words are the blocks",
+          "text": "Each falling piece is a German word. To place it you have to look at every letter. Fill a row to clear it.",
+          "moment": "game"
+        },
+        {
+          "title": "Then a quick question",
+          "text": "Multiplayer adds a round of questions in German, with four answers to choose from.",
+          "moment": "quiz"
+        }
+      ],
+      "sections": [],
+      "outcome": "",
+      "linkLabel": "See the shot on Dribbble",
+      "link": "https://dribbble.com/shots/25451696-Detris-mix-of-tetris-and-german-learning-DE"
+    },
+    {
+      "slug": "construction",
+      "title": "Construction App",
+      "summary": "One app for construction companies, lab managers and their customers.",
+      "groups": [
+        "top",
+        "company"
+      ],
+      "kind": "screens",
+      "screens": [
+        {
+          "src": "media/work/construction-home.png",
+          "alt": "Home screen in Persian: last test result, next test date, and tiles for the concrete lab, regulations, standards and exams"
+        },
+        {
+          "src": "media/work/construction-lab.png",
+          "alt": "Lab screen in Persian: live water pool temperature, humidity and room temperature"
+        }
+      ],
+      "color": "#8cc4ec",
+      "dark": false,
+      "hint": "Tap the screen to switch. The second one scrolls.",
+      "facts": [
+        {
+          "label": "Work",
+          "text": "UX/UI design"
+        },
+        {
+          "label": "Interface",
+          "text": "Persian, right to left"
+        }
+      ],
+      "problem": "Construction companies, lab managers and customers had to work together on paper. This app moved all of those paper processes into one digital platform.",
+      "question": {
+        "q": "You run the lab. What do you check first in the morning?",
+        "options": [
+          {
+            "a": "The last test result",
+            "reply": "It’s at the very top of the home screen, next to the date of the next test.",
+            "show": 1
+          },
+          {
+            "a": "The water temperature",
+            "reply": "The lab screen opens with it, with a green mark when it’s fine.",
+            "show": 2
+          }
+        ]
+      },
+      "steps": [
+        {
+          "title": "Results come first",
+          "text": "The top of the home screen shows the last test result and the date of the next test, with a switch for reminders. The lab, regulations and standards sit below.",
+          "screen": 1
+        },
+        {
+          "title": "The lab, live",
+          "text": "Lab managers see the temperature of the water pool, the humidity and the room temperature. Green and red marks show which pools need attention.",
+          "screen": 2
+        }
+      ],
+      "sections": [],
+      "outcome": "",
+      "linkLabel": "Full case study on Behance",
+      "link": "https://www.behance.net/gallery/244018019/Construction-App-Case-Study"
+    },
+    {
+      "slug": "otto",
+      "title": "Otto Website",
+      "summary": "A redesign concept for one of Germany’s best-known online shops.",
+      "groups": [
+        "top",
+        "redesign"
+      ],
+      "kind": "screens",
+      "wide": true,
+      "screens": [
+        {
+          "src": "media/work/otto.jpg",
+          "alt": "Redesigned Otto home page with a search bar, popular categories and rows of deals"
+        }
+      ],
+      "color": "#c3d5cf",
+      "dark": false,
+      "hint": "Tap to move around the page.",
+      "facts": [
+        {
+          "label": "Work",
+          "text": "UI redesign concept"
+        }
+      ],
+      "problem": "Otto is one of the most famous online shops in Germany and Europe. I found some problems in the experience that could be solved, and redrew the home page to solve them.",
+      "question": {
+        "q": "You open an online shop. What do you do first?",
+        "options": [
+          {
+            "a": "Search",
+            "reply": "The search bar gets most of the width at the top of the page.",
+            "show": 2
+          },
+          {
+            "a": "Browse categories",
+            "reply": "The popular ones sit right under the search bar.",
+            "show": 2
+          },
+          {
+            "a": "Look for deals",
+            "reply": "They’re the first row of products on the page.",
+            "show": 3
+          }
+        ]
+      },
+      "steps": [
+        {
+          "title": "The whole page",
+          "text": "Search on top, then popular categories, then products. Three layers, each with one job.",
+          "zoom": "50 50 1"
+        },
+        {
+          "title": "Search and categories together",
+          "text": "The search bar gets most of the width. The most used categories are one click away underneath it.",
+          "zoom": "50 0 1.9"
+        },
+        {
+          "title": "Deals you can compare",
+          "text": "The discount, the new price and the old price sit in the same place on every card.",
+          "zoom": "20 52 2.1"
+        }
+      ],
+      "sections": [],
+      "outcome": "",
+      "linkLabel": "See the shot on Dribbble",
+      "link": "https://dribbble.com/shots/25827518-Online-Shop-redesign-Otto-website"
+    },
+    {
+      "slug": "accounting",
+      "title": "Accounting App",
+      "summary": "Accounting and warehousing for a company’s sellers, without the manual entry.",
+      "groups": [
+        "top",
+        "company"
+      ],
+      "kind": "screens",
+      "screens": [
+        {
+          "src": "media/work/accounting-home.png",
+          "alt": "Home screen in Persian: total capital, customers, profit and recent transactions"
+        },
+        {
+          "src": "media/work/accounting-received.png",
+          "alt": "Payments received screen in Persian: daily, weekly, monthly and yearly filters above a list"
+        }
+      ],
+      "color": "#8fd6bd",
+      "dark": false,
+      "hint": "Tap the screen to switch.",
+      "facts": [
+        {
+          "label": "Work",
+          "text": "UX/UI design"
+        },
+        {
+          "label": "Interface",
+          "text": "Persian, right to left"
+        }
+      ],
+      "problem": "Sellers used to enter every piece of customer and transaction data by hand. Moving that into an app was challenging because there was so much data.",
+      "question": {
+        "q": "You’re a seller opening the app. What do you want to know?",
+        "options": [
+          {
+            "a": "How much we have",
+            "reply": "Total capital is the largest number on the home screen.",
+            "show": 1
+          },
+          {
+            "a": "What came in today",
+            "reply": "Payments received opens on today, and you can switch to week, month or year.",
+            "show": 2
+          }
+        ]
+      },
+      "steps": [
+        {
+          "title": "The balance, then the details",
+          "text": "Total capital is the largest number on the home screen. Profit, customers and assets follow, and the latest transactions fill the rest.",
+          "screen": 1
+        },
+        {
+          "title": "Filter by time",
+          "text": "Payments received can be viewed by day, week, month or year. The large red button adds a new one.",
+          "screen": 2
+        }
+      ],
+      "sections": [],
+      "outcome": "",
+      "linkLabel": "Full case study on Behance",
+      "link": "https://www.behance.net/gallery/244431735/Accounting-and-Warehousing-App"
+    },
+    {
+      "slug": "places-game",
+      "title": "City Missions",
+      "summary": "Visiting places in Magdeburg, played like a game.",
+      "groups": [
+        "university"
+      ],
+      "kind": "link",
+      "image": "media/work/places-game.jpg",
+      "link": "https://dribbble.com/shots/25417074-Visit-places-like-playing-games"
+    },
+    {
+      "slug": "tandem",
+      "title": "Tandem",
+      "summary": "A redesign of the language exchange app.",
+      "groups": [
+        "redesign"
+      ],
+      "kind": "link",
+      "image": "media/work/tandem.jpg",
+      "link": "https://dribbble.com/shots/25538447-Tandem-redesign"
+    },
+    {
+      "slug": "airbnb-spotify",
+      "title": "Airbnb × Spotify",
+      "summary": "What if Airbnb looked like Spotify?",
+      "groups": [
+        "redesign"
+      ],
+      "kind": "link",
+      "image": "media/work/airbnb-spotify.jpg",
+      "link": "https://dribbble.com/shots/15769077-Airbnb-with-Spotify-style"
+    },
+    {
+      "slug": "instagram-95",
+      "title": "Instagram 95",
+      "summary": "Instagram, if it had shipped with Windows 95.",
+      "groups": [
+        "redesign"
+      ],
+      "kind": "link",
+      "image": "media/work/instagram-95.jpg",
+      "link": "https://dribbble.com/shots/15747202-Instagram-on-windows95"
+    },
+    {
+      "slug": "youtube-path",
+      "title": "YouTube’s Path",
+      "summary": "A concept for learning a topic from start to finish on YouTube.",
+      "groups": [
+        "redesign"
+      ],
+      "kind": "link",
+      "image": "media/work/youtube-path.jpg",
+      "link": "https://dribbble.com/shots/25461628-Youtube-s-Path-concept"
+    }
+  ],
+  "experience": [
+    {
+      "when": "Now",
+      "what": "Master’s, Interaction Design",
+      "where": "Hochschule Magdeburg-Stendal"
+    },
+    {
+      "when": "2022 – 2025",
+      "what": "UX/UI designer and web developer",
+      "where": "Abzaryar shop, Tehran. Redesigned and built a responsive online shop; over 80% task success in usability tests."
+    },
+    {
+      "when": "2023 – 2024",
+      "what": "Product designer, freelance",
+      "where": "Research, prototyping, UI design and Webflow development."
+    },
+    {
+      "when": "2020 – 2022",
+      "what": "Software Engineering",
+      "where": "Islamic Azad University, Tehran"
+    },
+    {
+      "when": "2018 – 2021",
+      "what": "Graphic designer and content creator",
+      "where": "Takrazm, Tehran"
+    }
+  ],
+  "extras": [
+    {
+      "label": "Tools",
+      "text": "Figma, Framer, Webflow, Photoshop, Illustrator, Premiere, Unity, Cursor, Antigravity"
+    },
+    {
+      "label": "Code",
+      "text": "HTML, CSS, JavaScript, Python, C++"
+    },
+    {
+      "label": "Languages",
+      "text": "Persian (native), German (C1), English (B2)"
+    }
+  ]
+}

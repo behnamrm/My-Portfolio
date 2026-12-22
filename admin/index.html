@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://api.github.com; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Edit portfolio</title>
+<link rel="stylesheet" href="admin.css">
+</head>
+<body>
+<header class="top"><strong>Portfolio editor</strong><span id="state" role="status"></span>
+  <div class="acts"><button type="button" id="undo" disabled>Undo</button><button type="button" id="discard">Discard changes</button><button type="button" id="connect">Connect GitHub</button><button type="button" id="publish" class="pri">Publish</button></div></header>
+<div class="view" role="group" aria-label="View"><button type="button" data-v="form" aria-pressed="true">Edit</button><button type="button" data-v="prev" aria-pressed="false">Preview</button></div>
+<div class="cols"><main id="form"></main>
+<section class="prev" aria-label="Preview"><div class="ptools"><label><input type="checkbox" id="inline" checked> Edit text in the preview</label><span class="sizes" role="group" aria-label="Preview size"><button type="button" data-w="1280" aria-pressed="true">Desktop</button><button type="button" data-w="390" aria-pressed="false">Phone</button></span></div><div class="frame"><iframe id="site" title="Site preview"></iframe></div></section></div>
+<dialog id="dlg"></dialog>
+<input type="file" id="file" hidden>
+<script src="config.js"></script>
+<script src="admin.js"></script>
+</body>
+</html>

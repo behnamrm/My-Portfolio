@@ -1,6 +1,7 @@
 /* Working prototypes. Each one is a function (root) => ({ set(state) }).
    set() lets a case study move the prototype to the moment being discussed. */
 (function () {
+  const zoom = z => { const n = String(z || "").split(/[ ,]+/).map(Number); return n.length === 3 && n.every(isFinite) ? n : [50, 50, 1]; };
 
   // Habit Land, rebuilt from the My habits and Challenges screens.
   function habits(root) {
@@ -100,29 +101,41 @@
   function screens(el, pr) {
     let i = 0;
     if (pr.wide) {
-      const zs = pr.decisions.map(d => d.state.z);
-      el.innerHTML = `<button type="button" class="wide" aria-label="Move to the next part of the page"><img src="${pr.screens[0].src}" alt="${pr.screens[0].alt}"></button>`;
+      const zs = (pr.steps || []).map(d => zoom(d.zoom)); if (!zs.length) zs.push(zoom());
+      el.innerHTML = `<button type="button" class="wide" aria-label="Move to the next part of the page"><img src="${url(pr.screens[0].src)}" alt="${esc(pr.screens[0].alt)}"></button>`;
       const img = el.querySelector("img"), put = z => { img.style.transformOrigin = `${z[0]}% ${z[1]}%`; img.style.transform = `scale(${z[2]})`; };
       el.firstChild.onclick = () => put(zs[i = (i + 1) % zs.length]);
-      return { set(s) { i = Math.max(0, zs.indexOf(s.z)); put(s.z); } };
+      return { set(s) { const z = zoom(s.zoom); i = Math.max(0, zs.findIndex(k => String(k) === String(z))); put(z); } };
     }
-    el.innerHTML = `<div class="device shots-d">${pr.screens.map((s, n) => `<button type="button" aria-label="Next screen. ${s.alt}"><img src="${s.src}" alt=""></button>`).join("")}</div>`;
+    el.innerHTML = `<div class="device shots-d">${pr.screens.map((s, n) => `<button type="button" aria-label="Next screen. ${esc(s.alt)}"><img src="${url(s.src)}" alt=""></button>`).join("")}</div>`;
     const all = [...el.querySelectorAll("button")], put = n => { i = n; all.forEach((b, k) => { b.classList.toggle("on", k === n); b.tabIndex = k === n ? 0 : -1; }); };
     all.forEach(b => b.onclick = () => { put((i + 1) % all.length); all[i].focus({ preventScroll: true }); });
     put(0);
-    return { set: s => put(s.i) };
+    return { set: s => put(Math.min(all.length, Math.max(1, +s.screen || 1)) - 1) };
   }
 
   const makers = { habits, detris };
+  // Named moments a case study step can point to. The CMS offers these in a menu.
+  window.MOMENTS = {
+    habits: { start: { tab: "habits", done: 3 }, done: { tab: "habits", done: 4 }, challenge: { tab: "challenges", pts: 440 } },
+    detris: { menu: { view: "menu" }, game: { view: "game" }, quiz: { view: "quiz" } }
+  };
+  const idle = { set() {} };
+  // Puts a project's visual into el. set(step) moves it to that step.
   window.mountProject = function (el, pr) {
-    if (pr.kind === "prototype") { const d = document.createElement("div"); d.className = "device"; el.append(d); return makers[pr.proto](d); }
-    if (pr.kind === "screens") return screens(el, pr);
-    if (pr.kind === "embed" && pr.src) { el.innerHTML = `<iframe class="embed" src="${pr.src}" title="${pr.title} prototype" loading="lazy" allowfullscreen></iframe>`; return { set() {} }; }
-    if (pr.src) {
-      el.innerHTML = `<video class="film" src="${pr.src}" ${pr.poster ? `poster="${pr.poster}"` : ""} controls playsinline preload="metadata"></video>`;
-      const v = el.firstChild; return { set(s) { if (s.at != null) v.currentTime = s.at; } };
+    if (pr.kind === "prototype" && makers[pr.proto]) {
+      const d = document.createElement("div"); d.className = "device"; el.append(d);
+      const api = makers[pr.proto](d), M = window.MOMENTS[pr.proto];
+      return { set: s => M[s.moment] && api.set(M[s.moment]) };
     }
-    el.innerHTML = `<div class="film empty"><svg viewBox="0 0 60 60" aria-hidden="true"><path d="M18 10L50 30L18 50Z"/></svg><p>No video added yet</p></div>`;
-    return { set() {} };
+    if (pr.kind === "screens" && pr.screens && pr.screens.some(s => s.src)) return screens(el, { ...pr, screens: pr.screens.filter(s => s.src) });
+    if (pr.kind === "embed" && pr.src) { el.innerHTML = `<iframe class="embed" src="${url(pr.src)}" title="${esc(pr.title)} prototype" loading="lazy" allowfullscreen></iframe>`; return idle; }
+    if (pr.kind === "video" && pr.src) {
+      el.innerHTML = `<video class="film" src="${url(pr.src)}" ${pr.poster ? `poster="${url(pr.poster)}"` : ""} controls playsinline preload="metadata"></video>`;
+      const v = el.firstChild; return { set(s) { if (s.at !== "" && s.at != null) v.currentTime = +s.at; } };
+    }
+    if (pr.image) { el.innerHTML = `<img class="film" src="${url(pr.image)}" alt="">`; return idle; }
+    el.innerHTML = `<div class="film empty"><p>No picture yet</p></div>`;
+    return idle;
   };
 })();

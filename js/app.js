@@ -1,219 +1,129 @@
 (function () {
-  const C = window.CONTENT, P = C.person, main = document.getElementById("main"), root = document.documentElement;
-  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
-  const p = { ...Type.BASE }; let night = false, stopHome = () => {};
+  const main = document.getElementById("main"), calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let C, stop = () => {}, filter = null, tour = { slug: null, i: 0 }, shown = null;
+  // f() marks text the CMS preview can edit in place.
+  const f = (path, v) => `data-f="${path}">${esc(v)}`;
+  const isCase = x => x.kind !== "link";
 
-  // The lettering's numbers also style the rest of the site.
-  function theme() {
-    const f = k => (p[k] - Type.LIMITS[k][0]) / (Type.LIMITS[k][1] - Type.LIMITS[k][0]);
-    root.style.setProperty("--hue", p.hue.toFixed(1));
-    root.style.setProperty("--wght", Math.round(300 + f("w") * 600));
-    root.style.setProperty("--wdth", Math.round(130 - f("h") * 65));
-    root.style.setProperty("--round", (p.r * 40).toFixed(1) + "px");
-    root.classList.toggle("night", night);
+  /* ---------- Home ---------- */
+  function tile(x, wideTile) {
+    const n = C.projects.indexOf(x), p = `projects.${n}`, out = !isCase(x);
+    return `<a class="tile${wideTile ? " big" : ""}" ${out ? `href="${url(x.link)}" target="_blank" rel="noopener"` : `href="#/${esc(x.slug)}"`} style="view-transition-name:t-${n}">
+      <div class="pic" data-n="${n}" style="background:${esc(x.color || "")}"></div>
+      <h3 ${f(p + ".title", x.title)}</h3><p ${f(p + ".summary", x.summary)}</p>${out ? `<span class="out">On ${/behance/.test(x.link) ? "Behance" : /dribbble/.test(x.link) ? "Dribbble" : "another site"}</span>` : ""}</a>`;
   }
-
-  /* ---------- Hero: a name with handles ---------- */
-  const NAMES = { night: "Night", hue: "Colour", w: "Weight", r: "Roundness", waist: "Waist", slant: "Slant", h: "Height", pull: "Spring" };
-  function hero(el) {
-    const svg = el.querySelector(".name"), say = el.querySelector(".say");
-    const NS = "http://www.w3.org/2000/svg";
-    let rows, lag = [], vel = 0, held = null, raf = 0, dead = false;
-    const paths = {}, knobs = {};
-    svg.innerHTML = [..."BEHNAM"].map(c => `<path data-c="${c}"/>`).join("");
-    svg.querySelectorAll("path").forEach(e => paths[e.dataset.c] = e);
-    for (const k in NAMES) {
-      const g = document.createElementNS(NS, "g");
-      g.setAttribute("class", "knob-h"); g.setAttribute("tabindex", 0); g.dataset.k = k;
-      g.setAttribute("role", k === "night" ? "switch" : k === "pull" ? "button" : "slider"); g.setAttribute("aria-label", NAMES[k]);
-      if (Type.LIMITS[k]) { g.setAttribute("aria-valuemin", 0); g.setAttribute("aria-valuemax", 100); }
-      g.innerHTML = `<circle class="hit" r="30"/><circle class="dot" r="11"/>`;
-      svg.append(g); knobs[k] = g;
-    }
-    function layout() { rows = innerWidth < 700 ? ["BEH", "NAM"] : ["BEHNAM"]; draw(); }
-    function draw() {
-      const W = rows.length > 1 ? 560 : 1080, rowH = rows.length > 1 ? 300 : 320;
-      svg.setAttribute("viewBox", `0 0 ${W} ${rowH * rows.length + 4}`);
-      let n = 0;
-      rows.forEach((r, ri) => Type.word(r, p, W).forEach(g => {
-        const y = rowH * (ri + 1) - 22 + (g.ch === "M" ? 0 : (lag[(5 - n) * 4] || 0) * 0.35); n++;
-        const e = paths[g.ch]; e.setAttribute("d", g.d); e.setAttribute("transform", `translate(${g.x} ${y})`);
-        e.setAttribute("stroke-width", p.w); e.setAttribute("stroke-linejoin", p.r > .5 ? "round" : "miter"); e.setAttribute("stroke-linecap", p.r > .5 ? "round" : "square");
-        for (const k in g.handles) knobs[k].setAttribute("transform", `translate(${g.x + g.handles[k][0]} ${y + g.handles[k][1]})`);
-      }));
-      for (const k in Type.LIMITS) knobs[k].setAttribute("aria-valuenow", pct(k));
-      knobs.night.setAttribute("aria-checked", night);
-      theme();
-    }
-    const pct = k => Math.round(100 * (p[k] - Type.LIMITS[k][0]) / (Type.LIMITS[k][1] - Type.LIMITS[k][0]));
-    const tell = k => say.textContent = k === "night" ? (night ? "Night on" : "Night off") : k === "pull" ? "Spring: let go" : `${NAMES[k]} ${pct(k)}`;
-
-    // Spring on the M. Its history ripples back through the other letters.
-    function spring() {
-      if (dead) return;
-      if (held !== "pull") { vel += -p.pull * 0.09; vel *= 0.93; p.pull += vel; }
-      lag.unshift(p.pull); lag.length = 24;
-      if (held !== "pull" && Math.abs(vel) < .05 && lag.every(v => Math.abs(v || 0) < .15)) { p.pull = 0; vel = 0; lag = []; raf = 0; return draw(); }
-      draw(); raf = requestAnimationFrame(spring);
-    }
-    const kick = () => { if (reduced) { p.pull = 0; draw(); } else if (!raf) raf = requestAnimationFrame(spring); };
-
-    svg.addEventListener("pointerdown", e => {
-      const g = e.target.closest(".knob-h"); if (!g) return;
-      const k = g.dataset.k; stopTween();
-      if (k === "night") { night = !night; draw(); tell(k); return; }
-      g.setPointerCapture(e.pointerId); held = k; g.classList.add("held");
-      const z = svg.viewBox.baseVal.width / svg.getBoundingClientRect().width, x0 = e.clientX, y0 = e.clientY, s = p[k];
-      if (k === "pull") kick();
-      const move = ev => {
-        const dx = (ev.clientX - x0) * z, dy = (ev.clientY - y0) * z, L = Type.LIMITS[k];
-        if (k === "pull") p.pull = clamp(s + dy, -110, 90);
-        else {
-          const d = { hue: dx * 360 / 115, w: dx * 36 / 100, r: dx / 115, waist: dy / p.h, slant: dx / (p.h / 2), h: -dy }[k];
-          p[k] = clamp(s + d, L[0], L[1]);
-        }
-        draw(); tell(k);
-      };
-      const up = () => { held = null; g.classList.remove("held"); g.removeEventListener("pointermove", move); if (k === "pull") kick(); };
-      g.addEventListener("pointermove", move); g.addEventListener("lostpointercapture", up, { once: true });
-      tell(k);
+  function grid(box) {
+    const list = C.projects.filter(x => (x.groups || []).includes(filter));
+    box.innerHTML = list.map((x, i) => tile(x, list.length % 2 && !i)).join("") || `<p class="none">Nothing here yet.</p>`;
+    box.querySelectorAll(".pic").forEach(e => {
+      const x = C.projects[e.dataset.n]; e.inert = true;
+      if (!isCase(x)) { e.innerHTML = x.image ? `<img src="${url(x.image)}" alt="" loading="lazy">` : ""; return; }
+      if (x.cover) { e.innerHTML = `<img src="${url(x.cover)}" alt="" loading="lazy">`; return; }
+      e.classList.add(x.kind === "prototype" || (x.kind === "screens" && !x.wide) ? "phone" : "flat"); mountProject(e, x);
     });
-    svg.addEventListener("keydown", e => {
-      const k = e.target.dataset && e.target.dataset.k; if (!k) return;
-      const press = e.key === "Enter" || e.key === " ", d = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1 }[e.key];
-      if (!press && !d) return;
-      if (k === "night" && press) night = !night;
-      else if (k === "pull" && press) { vel = 14; kick(); }
-      else if (Type.LIMITS[k] && d) { const L = Type.LIMITS[k]; p[k] = clamp(p[k] + d * (L[1] - L[0]) / 20, L[0], L[1]); }
-      else return;
-      e.preventDefault(); stopTween(); draw(); tell(k);
-    });
-    svg.addEventListener("pointerover", e => { const g = e.target.closest(".knob-h"); if (g && !held) Type.LIMITS[g.dataset.k] ? tell(g.dataset.k) : say.textContent = NAMES[g.dataset.k]; });
-
-    let tw = 0; const stopTween = () => cancelAnimationFrame(tw);
-    function tween(to, ms) {
-      stopTween(); if (reduced) { Object.assign(p, to); return draw(); }
-      const a = {}, t0 = performance.now(); for (const k in to) a[k] = p[k];
-      (function step(now) {
-        if (dead) return;
-        const t = clamp((now - t0) / ms, 0, 1), e = 1 - Math.pow(1 - t, 4);
-        for (const k in to) p[k] = a[k] + (to[k] - a[k]) * e;
-        draw(); if (t < 1) tw = requestAnimationFrame(step);
-      })(t0);
-    }
-    const pick = () => { const o = {}; for (const k in Type.LIMITS) { const L = Type.LIMITS[k]; o[k] = L[0] + Math.random() * (L[1] - L[0]); } return o; };
-    const rest = () => { const { pull, ...o } = Type.BASE; return o; };
-    el.querySelector(".shuffle").onclick = () => { tween(pick(), 700); say.textContent = "Shuffled"; };
-    el.querySelector(".reset").onclick = () => { night = false; tween(rest(), 700); say.textContent = "Back to the start"; };
-    addEventListener("resize", layout); layout();
-    if (!hero.seen && !reduced) { Object.assign(p, { w: 8, h: 130, waist: .72, slant: -.25 }); draw(); tween(rest(), 1300); }
-    hero.seen = true;
-    return () => { dead = true; stopTween(); cancelAnimationFrame(raf); p.pull = 0; removeEventListener("resize", layout); };
-  }
-
-  /* ---------- Playground: pieces to throw ---------- */
-  function playground(box) {
-    const letters = [..."BEHNAMBE"], n = C.shots.length || letters.length; let raf = 0;
-    const roll = () => { const L = Type.LIMITS, r = k => L[k][0] + Math.random() * (L[k][1] - L[k][0]); return { w: r("w") * .9 + 4, r: r("r"), waist: r("waist"), slant: r("slant"), h: 170 + Math.random() * 60, pull: 0 }; };
-    const face = (b, ch) => { const q = roll(), g = Type.glyph(ch, q); b.innerHTML = `<svg viewBox="${-60} ${-q.h - 45} ${g.W + 120} ${q.h + 90}" aria-hidden="true"><path d="${g.d}" ${Type.stroke(q)}/></svg>`; };
-    const items = Array.from({ length: n }, (_, i) => {
-      const b = document.createElement("button"); b.type = "button"; b.className = C.shots.length ? "piece shot" : "piece t" + i % 4;
-      if (C.shots.length) { b.innerHTML = `<img src="${C.shots[i].src}" alt="${C.shots[i].alt || ""}" draggable="false">`; }
-      else { b.setAttribute("aria-label", `Letter ${letters[i]}. Press to redraw, arrow keys to move.`); face(b, letters[i]); }
-      box.append(b);
-      return { b, i, x: 0, y: 0, vx: 0, vy: 0, held: false };
-    });
-    let top = n;
-    const put = o => o.b.style.transform = `translate(${o.x}px,${o.y}px) rotate(${(o.i * 47 % 13) - 6}deg)`;
-    const max = o => [box.clientWidth - o.b.offsetWidth, box.clientHeight - o.b.offsetHeight];
-    function scatter() { items.forEach((o, i) => { const [mx, my] = max(o), cols = box.clientWidth < 600 ? 2 : 4, rws = Math.ceil(n / cols);
-      o.x = mx * ((i % cols) + .5 * (Math.floor(i / cols) % 2) * .5) / (cols - .75); o.y = my * Math.floor(i / cols) / Math.max(1, rws - 1); o.x = clamp(o.x, 0, mx); o.vx = o.vy = 0; put(o); }); }
-    function run() {
-      let live = false;
-      items.forEach(o => { if (o.held) return; const [mx, my] = max(o);
-        if (Math.abs(o.vx) + Math.abs(o.vy) < .15) return; live = true;
-        o.x += o.vx; o.y += o.vy; o.vx *= .96; o.vy *= .96;
-        if (o.x < 0 || o.x > mx) { o.x = clamp(o.x, 0, mx); o.vx *= -.7; } if (o.y < 0 || o.y > my) { o.y = clamp(o.y, 0, my); o.vy *= -.7; } put(o); });
-      raf = live ? requestAnimationFrame(run) : 0;
-    }
-    items.forEach(o => {
-      let moved = 0, lx, ly;
-      o.b.addEventListener("pointerdown", e => { o.held = true; o.vx = o.vy = moved = 0; lx = e.clientX; ly = e.clientY; o.b.style.zIndex = ++top; o.b.setPointerCapture(e.pointerId); });
-      o.b.addEventListener("pointermove", e => { if (!o.held) return; const dx = e.clientX - lx, dy = e.clientY - ly; lx = e.clientX; ly = e.clientY; moved += Math.abs(dx) + Math.abs(dy);
-        const [mx, my] = max(o); o.x = clamp(o.x + dx, 0, mx); o.y = clamp(o.y + dy, 0, my); o.vx = o.vx * .5 + dx * .5; o.vy = o.vy * .5 + dy * .5; put(o); });
-      o.b.addEventListener("lostpointercapture", () => { o.held = false; if (!reduced && !raf) run(); });
-      o.b.addEventListener("click", () => { if (moved < 6) { if (C.shots.length) open(C.shots[o.i].href, "_blank", "noopener"); else face(o.b, letters[o.i]); } moved = 0; });
-      o.b.addEventListener("keydown", e => { const d = { ArrowUp: [0, -24], ArrowDown: [0, 24], ArrowLeft: [-24, 0], ArrowRight: [24, 0] }[e.key]; if (!d) return; e.preventDefault(); const [mx, my] = max(o); o.x = clamp(o.x + d[0], 0, mx); o.y = clamp(o.y + d[1], 0, my); put(o); });
-    });
-    let w = 0; const onSize = () => { if (box.clientWidth !== w) { w = box.clientWidth; scatter(); } };
-    addEventListener("resize", onSize); onSize();
-    return () => { cancelAnimationFrame(raf); removeEventListener("resize", onSize); };
-  }
-
-  /* ---------- Pages ---------- */
-  const tag = pr => pr.sample ? `<span class="sample">Sample project</span>` : "";
-  function links() {
-    const l = [["Dribbble", P.dribbble], ["Behance", P.behance], ["LinkedIn", P.linkedin]].filter(a => a[1]);
-    return (P.email ? `<a class="mail" href="mailto:${P.email}">${P.email}</a>` : "") +
-      `<p class="links">${l.map(a => `<a href="${a[1]}">${a[0]}</a>`).join("")}<a href="portfolio.pdf" download>Download the PDF version</a></p>`;
   }
   function home() {
-    document.title = `${P.fullName}, ${P.role.toLowerCase()}`;
-    main.innerHTML = `
-    <section class="hero"><h1 class="vh">${P.name}</h1>
-      <svg class="name" role="group" aria-label="${P.name}, lettering with eight controls"></svg>
-      <div class="hero-foot"><p class="lede">${P.intro}</p>
-        <div class="ctl"><p class="say" aria-live="polite">My name has eight handles. Pull one.</p><button type="button" class="shuffle">Shuffle</button><button type="button" class="reset">Reset</button></div></div></section>
-    <section id="work" class="work"><h2 class="vh">Work</h2><div class="list">
-      ${C.projects.map((x, i) => `<article class="item${i ? "" : " on"}"><h3><button type="button" aria-expanded="${!i}">${x.title}</button></h3>
-        <div class="more"><div><p>${x.summary}</p>${tag(x)}<a class="go" href="#/${x.slug}">Read the case study<span class="vh">: ${x.title}</span></a></div></div>
-        <div class="stage${x.dark ? " dark" : ""}" style="--stage:${x.color}"><div class="mount"></div><p class="hint">${x.hint}</p></div></article>`).join("")}
-    </div></section>
-    <section id="play" class="play"><div class="play-head"><h2>Loose pieces</h2><p>${C.shots.length ? "Smaller ideas and concepts. Drag them, throw them, or tap one to open it on Dribbble." : "Drag them, throw them, tap one to redraw it."}</p></div><div class="yard"></div></section>
-    <section id="about" class="about"><h2>About</h2><div class="bio">${P.photo ? `<img src="${P.photo}" alt="${P.fullName}" width="900" height="700">` : ""}${P.about.map(t => `<p>${t}</p>`).join("")}</div>
-      <dl>${C.experience.map(x => `<div><dt>${x.when}</dt><dd><b>${x.what}</b><br>${x.where}</dd></div>`).join("")}${Object.entries(C.extras || {}).map(x => `<div><dt>${x[0]}</dt><dd>${x[1]}</dd></div>`).join("")}</dl></section>
-    <section id="contact" class="contact"><h2>Say hello</h2>${links()}</section>`;
-    const items = [...main.querySelectorAll(".item")];
-    items.forEach((it, i) => {
-      mountProject(it.querySelector(".mount"), C.projects[i]);
-      it.querySelector("h3 button").addEventListener("click", () => items.forEach(o => { const on = o === it; o.classList.toggle("on", on); o.querySelector("h3 button").setAttribute("aria-expanded", on); }));
+    const P = C.person; document.title = `${P.name}, ${P.role}`;
+    if (!C.filters.some(t => t.id === filter)) filter = (C.filters[0] || {}).id;
+    main.innerHTML = `<section class="hero"><svg class="letters" aria-hidden="true"></svg>${P.photo ? `<img class="me" data-img="person.photo" src="${url(P.photo)}" alt="Portrait of ${esc(P.name)}">` : ""}
+        <div class="who"><h1 ${f("person.name", P.name)}</h1><p ${f("person.role", P.role)}</p></div><p class="intro" ${f("person.intro", P.intro)}</p></section>
+      <section id="work" class="work"><h2 class="vh">Projects</h2><div class="tabs" role="group" aria-label="Filter projects">${C.filters.map((t, i) => `<button type="button" data-id="${esc(t.id)}" aria-pressed="${t.id === filter}"><span ${f(`filters.${i}.label`, t.label)}</span></button>`).join("")}</div><div class="grid"></div></section>
+      <section id="about" class="about"><h2>About</h2><div class="bio" >${paras(P.about).map(t => `<p>${esc(t)}</p>`).join("")}</div>
+        <dl>${C.experience.map((x, i) => `<div><dt ${f(`experience.${i}.when`, x.when)}</dt><dd><b ${f(`experience.${i}.what`, x.what)}</b><span ${f(`experience.${i}.where`, x.where)}</span></dd></div>`).join("")}${C.extras.map((x, i) => `<div><dt ${f(`extras.${i}.label`, x.label)}</dt><dd ${f(`extras.${i}.text`, x.text)}</dd></div>`).join("")}</dl></section>
+      <footer id="contact">${P.email ? `<a class="mail" href="mailto:${esc(P.email)}">${esc(P.email)}</a>` : ""}<p>${[["LinkedIn", P.linkedin], ["Dribbble", P.dribbble], ["Behance", P.behance]].filter(a => a[1]).map(a => `<a href="${url(a[1])}">${a[0]}</a>`).join("")}<a href="portfolio.pdf" download>PDF version</a></p></footer>`;
+    const box = main.querySelector(".grid"); grid(box);
+    main.querySelector(".tabs").addEventListener("click", e => {
+      const b = e.target.closest("button"); if (!b || b.dataset.id === filter) return;
+      filter = b.dataset.id; main.querySelectorAll(".tabs button").forEach(o => o.setAttribute("aria-pressed", o === b));
+      if (document.startViewTransition && !calm) document.startViewTransition(() => grid(box)); else grid(box);
     });
-    const a = hero(main.querySelector(".hero")), b = playground(main.querySelector(".yard"));
-    return () => { a(); b(); };
-  }
-  function caseStudy(x) {
-    document.title = `${x.title}: ${P.fullName}`;
-    const next = C.projects[(C.projects.indexOf(x) + 1) % C.projects.length];
-    main.innerHTML = `<article class="case">
-      <header><h1>${x.title}</h1><div class="case-in"><p class="lede">${x.summary}</p>${tag(x)}
-        <dl>${Object.entries(x.facts).map(f => `<div><dt>${f[0]}</dt><dd>${f[1]}</dd></div>`).join("")}</dl></div></header>
-      <div class="tour"><div class="stage${x.dark ? " dark" : ""}" style="--stage:${x.color}"><div class="mount"></div><p class="hint">${x.hint}</p></div>
-        <div class="steps"><section class="step"><h2>The problem</h2><p>${x.problem}</p></section>
-        ${x.decisions.map((d, i) => `<section class="step" data-i="${i}"><h2>${d.title}</h2><p>${d.text}</p>${x.kind === "embed" || (x.kind === "video" && !x.src) ? "" : `<button type="button" class="show">Show me</button>`}</section>`).join("")}
-        ${x.outcome || x.link ? `<section class="step">${x.outcome ? `<h2>What happened</h2><p>${x.outcome}</p>` : `<h2>Want the whole story?</h2>`}${x.link ? `<p><a href="${x.link.href}">${x.link.label}</a></p>` : ""}</section>` : ""}</div></div>
-      <a class="next" href="#/${next.slug}"><span>Next project</span>${next.title}</a></article>`;
-    const api = mountProject(main.querySelector(".mount"), x), stage = main.querySelector(".stage");
-    const steps = [...main.querySelectorAll(".step[data-i]")];
-    const wide = matchMedia("(min-width: 900px)");
-    const io = new IntersectionObserver(es => es.forEach(e => {
-      e.target.classList.toggle("now", e.isIntersecting);
-      if (e.isIntersecting && wide.matches && x.kind !== "video") api.set(x.decisions[e.target.dataset.i].state);
-    }), { rootMargin: "-45% 0px -45% 0px" });
-    steps.forEach(s => { io.observe(s); const b = s.querySelector(".show"); if (b) b.onclick = () => {
-      api.set(x.decisions[s.dataset.i].state);
-      if (!wide.matches) stage.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "center" }); }; });
-    return () => io.disconnect();
+    return mountHero(main.querySelector(".hero"));
   }
 
-  let at = null;
-  function route(first) {
-    const h = decodeURIComponent(location.hash.slice(1)), x = h[0] === "/" && C.projects.find(q => "/" + q.slug === h);
-    if (h === "main") return main.focus();
-    const page = x ? x.slug : "home";
-    if (page !== at) { stopHome(); at = page; stopHome = x ? caseStudy(x) : home(); theme(); if (first !== true) main.focus({ preventScroll: true }); scrollTo(0, 0); }
-    else if (h === "/" ) scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" });
-    const t = h && h[0] !== "/" && document.getElementById(h); if (t && t !== main) t.scrollIntoView();
+  /* ---------- Case studies: interactive tour and full version ---------- */
+  function caseHead(x, full) {
+    return `<div class="case-bar"><a href="#work">All projects</a><div class="switch" role="group" aria-label="Version"><a href="#/${esc(x.slug)}" ${full ? "" : 'aria-current="true"'}>Interactive</a><a href="#/${esc(x.slug)}/full" ${full ? 'aria-current="true"' : ""}>Full version</a></div></div>`;
   }
-  addEventListener("hashchange", route); route(true);
+  const nextOf = x => { const l = C.projects.filter(isCase); return l[(l.indexOf(x) + 1) % l.length]; };
+  const facts = (x, p) => (x.facts || []).length ? `<dl class="facts">${x.facts.map((k, i) => `<div><dt ${f(`${p}.facts.${i}.label`, k.label)}</dt><dd ${f(`${p}.facts.${i}.text`, k.text)}</dd></div>`).join("")}</dl>` : "";
+  const more = x => x.link ? `<a href="${url(x.link)}" target="_blank" rel="noopener">${esc(x.linkLabel || "See more")}</a>` : "";
+
+  function interactive(x) {
+    const p = `projects.${C.projects.indexOf(x)}`, steps = x.steps || [], Q = x.question && x.question.q && (x.question.options || []).length ? x.question : null;
+    document.title = `${x.title}, ${C.person.name}`;
+    if (tour.slug !== x.slug) tour = { slug: x.slug, i: 0, pick: null };
+    const cards = [
+      { show: steps[0], html: () => `<h1 ${f(p + ".title", x.title)}</h1><p class="lead" ${f(p + ".summary", x.summary)}</p>${facts(x, p)}`, next: "Start" },
+      ...(x.problem ? [{ html: () => `<h2>The problem</h2><p class="lead" ${f(p + ".problem", x.problem)}</p>` }] : []),
+      ...(Q ? [{ html: () => `<h2 ${f(p + ".question.q", Q.q)}</h2><div class="opts">${Q.options.map((o, i) => `<button type="button" data-o="${i}" aria-pressed="${tour.pick === i}">${esc(o.a)}</button>`).join("")}</div><p class="reply" aria-live="polite">${tour.pick != null && Q.options[tour.pick] ? esc(Q.options[tour.pick].reply) : ""}</p>` }] : []),
+      ...steps.map((s, i) => ({ show: s, html: () => `<h2 ${f(`${p}.steps.${i}.title`, s.title)}</h2><p class="lead" ${f(`${p}.steps.${i}.text`, s.text)}</p>` })),
+      { end: true, html: () => { const n = nextOf(x); return `<h2>${x.outcome ? "What changed" : "That was the short version"}</h2>${x.outcome ? `<p class="lead" ${f(p + ".outcome", x.outcome)}</p>` : ""}<p class="ends"><a class="btn" href="#/${esc(x.slug)}/full">Read the full version</a>${more(x)}${n !== x ? `<a href="#/${esc(n.slug)}">Next project: ${esc(n.title)}</a>` : ""}</p>`; } }
+    ];
+    main.innerHTML = `<article class="tour">${caseHead(x)}<div class="stage${x.dark ? " dark" : ""}" style="background:${esc(x.color || "")}"><div class="mount"></div>${x.hint ? `<p class="hint" ${f(p + ".hint", x.hint)}</p>` : ""}</div>
+      <div class="panel"><div class="dots" aria-hidden="true">${cards.map(() => "<i></i>").join("")}</div><div class="card-in" tabindex="-1"></div>
+      <div class="nav"><button type="button" class="back">Back</button><span class="count"></span><button type="button" class="btn fwd">Next</button></div></div></article>`;
+    const q = s => main.querySelector(s), card = q(".card-in");
+    const visual = visuals(q(".mount"), x);
+    function go(i, focus) {
+      const dir = i < tour.i ? -1 : 1; tour.i = i = Math.max(0, Math.min(cards.length - 1, i)); const c = cards[i];
+      card.innerHTML = c.html(); if (c.show) visual.set(c.show);
+      if (focus) { card.focus({ preventScroll: true }); if (!calm) card.animate([{ opacity: 0, transform: `translateX(${dir * 28}px)` }, { opacity: 1, transform: "none" }], { duration: 320, easing: "cubic-bezier(.2,.8,.2,1)" }); }
+      main.querySelectorAll(".dots i").forEach((d, k) => d.className = k <= i ? "on" : "");
+      q(".count").textContent = `${i + 1} of ${cards.length}`; q(".back").style.visibility = i ? "" : "hidden";
+      q(".fwd").textContent = c.next || "Next"; q(".fwd").style.visibility = c.end ? "hidden" : "";
+      if (focus && innerWidth < 900) scrollTo({ top: 0, behavior: calm ? "auto" : "smooth" });
+    }
+    q(".fwd").onclick = () => go(tour.i + 1, true); q(".back").onclick = () => go(tour.i - 1, true);
+    card.addEventListener("click", e => { const b = e.target.closest("[data-o]"); if (!b) return; tour.pick = +b.dataset.o; const o = Q.options[tour.pick];
+      card.querySelectorAll("[data-o]").forEach(k => k.setAttribute("aria-pressed", k === b)); card.querySelector(".reply").textContent = o.reply; const s = steps[(+o.show || 0) - 1]; if (s) visual.set(s); });
+    const keys = e => { if (e.target.closest(".stage,[contenteditable],input,textarea") || e.altKey || e.metaKey || e.ctrlKey) return; if (e.key === "ArrowRight") go(tour.i + 1, true); if (e.key === "ArrowLeft") go(tour.i - 1, true); };
+    addEventListener("keydown", keys); go(tour.i);
+    return () => removeEventListener("keydown", keys);
+  }
+  // A step may bring its own picture; otherwise the project's visual moves to that step.
+  function visuals(el, x) {
+    const a = document.createElement("div"), b = document.createElement("img"); a.className = "mount"; b.className = "film"; b.alt = ""; b.hidden = true; el.append(a, b);
+    const api = mountProject(a, x);
+    return { set(s) { const own = !!s.image; a.hidden = own; b.hidden = !own; if (own) b.src = String(s.image); else api.set(s); } };
+  }
+  function full(x) {
+    const p = `projects.${C.projects.indexOf(x)}`, n = nextOf(x); document.title = `${x.title}, full case study, ${C.person.name}`;
+    main.innerHTML = `<article class="full">${caseHead(x, true)}<header><h1 ${f(p + ".title", x.title)}</h1><p class="lead" ${f(p + ".summary", x.summary)}</p>${facts(x, p)}</header>
+      ${x.problem ? `<section class="txt"><h2>The problem</h2><p ${f(p + ".problem", x.problem)}</p></section>` : ""}
+      ${(x.steps || []).map((s, i) => `<section class="pair"><div class="stage${x.dark ? " dark" : ""}" style="background:${esc(x.color || "")}"><div class="mount" data-i="${i}"></div></div><div><h2 ${f(`${p}.steps.${i}.title`, s.title)}</h2><p ${f(`${p}.steps.${i}.text`, s.text)}</p></div></section>`).join("")}
+      ${(x.sections || []).map((s, i) => `<section class="txt">${s.title ? `<h2 ${f(`${p}.sections.${i}.title`, s.title)}</h2>` : ""}${paras(s.text).map(t => `<p>${esc(t)}</p>`).join("")}${s.image ? `<img data-img="${p}.sections.${i}.image" src="${url(s.image)}" alt="${esc(s.alt)}" loading="lazy">` : ""}</section>`).join("")}
+      ${x.outcome ? `<section class="txt"><h2>What changed</h2><p ${f(p + ".outcome", x.outcome)}</p></section>` : ""}
+      <p class="ends">${more(x)}${n !== x ? `<a class="btn" href="#/${esc(n.slug)}">Next project: ${esc(n.title)}</a>` : ""}</p></article>`;
+    main.querySelectorAll(".mount[data-i]").forEach(e => visuals(e, x).set(x.steps[e.dataset.i]));
+    return () => {};
+  }
+
+  /* ---------- Routing ---------- */
+  function route(o) {
+    const h = decodeURIComponent(location.hash.slice(1)); if (h === "main") return main.focus();
+    const m = h.match(/^\/([^/]+)(\/full)?$/), x = m && C.projects.find(k => k.slug === m[1] && isCase(k));
+    const key = x ? m[1] + (m[2] || "") : "home", fresh = key !== shown || (o && o.force);
+    if (fresh) { stop(); if (key !== shown) tour = m && tour.slug === m[1] ? tour : { slug: null, i: 0 }; const moved = key !== shown; shown = key; stop = x ? (m[2] ? full(x) : interactive(x)) : home(); if (moved && !(o && o.first)) { main.focus({ preventScroll: true }); scrollTo(0, 0); } }
+    const t = !x && h && h[0] !== "/" && document.getElementById(h); if (t && !(o && o.force)) t.scrollIntoView();
+  }
+  addEventListener("hashchange", () => C && route());
+
+  /* ---------- Live preview inside the CMS (same origin only) ---------- */
+  const inCMS = parent !== window && (window.PREVIEW || new URLSearchParams(location.search).has("preview"));
+  if (inCMS) {
+    let editing = true; const say = m => parent.postMessage({ from: "preview", ...m }, self.origin === "null" ? "*" : self.origin);
+    addEventListener("message", e => {
+      if (e.source !== parent || e.origin !== self.origin) return;
+      if (e.data.content) { const y = scrollY; C = window.CONTENT = e.data.content; route({ force: true, first: shown === null }); scrollTo({ top: y, behavior: "instant" }); mark(); }
+      if (e.data.go != null) { location.hash = e.data.go; }
+      if (e.data.editing != null) { editing = e.data.editing; mark(); }
+    });
+    const mark = () => { document.documentElement.classList.toggle("cms", editing); main.querySelectorAll("[data-f]").forEach(e => editing ? e.setAttribute("contenteditable", "plaintext-only") : e.removeAttribute("contenteditable")); };
+    new MutationObserver(ms => { if (ms.some(m => m.addedNodes.length && !m.target.closest("[data-f]"))) mark(); }).observe(main, { childList: true, subtree: true });
+    main.addEventListener("input", e => { const t = e.target.closest && e.target.closest("[data-f]"); if (t) say({ path: t.dataset.f, value: t.textContent }); });
+    main.addEventListener("keydown", e => { if (editing && e.target.closest("[data-f]") && e.key === "Enter") { e.preventDefault(); e.target.blur(); } });
+    main.addEventListener("click", e => { if (!editing) return; const im = e.target.closest("[data-img]"); if (im) { e.preventDefault(); say({ image: im.dataset.img }); } else if (e.target.closest("[data-f]")) e.preventDefault(); }, true);
+    addEventListener("hashchange", () => say({ at: location.hash.slice(1) }));
+    say({ ready: true });
+  } else loadContent().then(c => { C = c; route({ first: true }); }).catch(() => { main.innerHTML = `<p class="none">The content could not be loaded. Please reload the page.</p>`; });
 })();
