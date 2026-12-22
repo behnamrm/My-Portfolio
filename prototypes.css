@@ -1,0 +1,54 @@
+/* Each prototype has its own look, separate from the site. Fixed 300 x 560 canvas. */
+.device{width:300px;height:560px;border-radius:38px;overflow:hidden;box-shadow:0 0 0 7px #17131a;font-family:Schibsted,sans-serif;font-size:15px;line-height:1.35;color:#17131a;text-align:left;flex:none}
+.device>div{height:100%;padding:34px 24px 24px;display:flex;flex-direction:column}
+.device p{margin:0}
+.device button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+.device :focus-visible{outline:3px solid currentColor;outline-offset:2px}
+
+.bus{background:#2a2769;color:#f1efff;transition:background .4s,color .4s}
+.bus-line{font-weight:600;color:#bdb8f5}
+.bus-say{font-size:36px;font-weight:800;line-height:1.02;letter-spacing:-.02em;margin-top:10px!important;min-height:37px}
+.bus-sub{margin-top:8px!important;min-height:41px}
+.bus svg{flex:1;min-height:0;width:100%}
+.bus path{fill:none;stroke-width:7;stroke-linecap:round;stroke:#7a74dd}
+.bus .walk{stroke-dasharray:1 13;stroke:#bdb8f5}
+.bus .stops circle{fill:#2a2769;stroke:#bdb8f5;stroke-width:3}
+.bus .home{fill:#ffd23e}.bus .me{fill:#fff}.bus .van{fill:#ffd23e;transition:opacity .3s}
+.bus label{display:block}.bus-time{font-weight:700}
+.bus input{width:100%;height:32px;margin:0;accent-color:#ffd23e;cursor:grab}
+.bus.alert{background:#ffd23e;color:#241f5c}
+.bus.alert .bus-line{color:#4d4486}.bus.alert .walk{stroke:#8c6f00}.bus.alert .stops circle{fill:#ffd23e;stroke:#241f5c}.bus.alert .home,.bus.alert .van{fill:#241f5c}
+.bus.alert input{accent-color:#241f5c}
+
+.loaf{background:#f4f7e4;color:#26330d;transition:background .4s}
+.loaf.cold{background:#d8eaf2}
+.loaf-a{font-size:68px;font-weight:500;line-height:1;letter-spacing:-.04em;margin-top:4px!important}
+.loaf-d{font-weight:600;margin-top:4px!important}
+.dough{width:100%;height:112px;margin-top:6px}
+.dough .bowl{fill:#55702a}.dough .puff{fill:#e3b978}
+.dial{width:210px;height:210px;margin:auto;touch-action:none;cursor:grab;border-radius:50%}
+.dial line{stroke:#26330d;stroke-width:3}.dial .knob{fill:#26330d}.dial .needle circle{fill:#c8d96f}
+.dial text{fill:#f4f7e4;font-size:38px;font-weight:600}
+.fridge{display:flex;justify-content:space-between;align-items:center;min-height:44px;font-weight:600!important}
+.fridge i{width:50px;height:28px;border-radius:14px;border:3px solid;position:relative}
+.fridge i:after{content:"";position:absolute;inset:3px auto 3px 3px;width:16px;border-radius:50%;background:currentColor;transition:transform .25s}
+.fridge[aria-checked=true] i:after{transform:translateX(22px)}
+
+.even{background:#fff4ee;color:#3b1420}
+.even-h{font-size:30px;font-weight:700;line-height:1.05;letter-spacing:-.02em}
+.who{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:20px 0 14px}
+.who button{padding:10px 4px;border-radius:14px;font-weight:600;border:3px solid transparent}
+.who b{display:block;font-size:17px}
+.who button:nth-child(1),.even .c0{background:#ffb199}.who button:nth-child(2),.even .c1{background:#a9c7ff}.who button:nth-child(3),.even .c2{background:#f3d35c}
+.who button[aria-pressed=true]{border-color:#3b1420}
+.even ul{list-style:none;margin:0;padding:0;flex:1}
+.even li button{display:grid;grid-template-columns:1fr auto;width:100%;text-align:left;padding:11px 0 9px;border-bottom:2px solid #3b142026;font-weight:500;row-gap:7px}
+.even li i{grid-column:1/-1;display:flex;height:9px;border-radius:5px;overflow:hidden;background:#3b142014}
+.even em{flex:1}
+.rest{font-weight:700;padding:13px;border-radius:14px;text-align:center;background:#3b142014;transition:background .3s,color .3s}
+.even.done .rest{background:#3b1420;color:#fff4ee}
+
+.film{width:100%;max-width:760px;aspect-ratio:16/10;background:#17302c;border-radius:12px;display:block}
+.film.empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:#d6f2ec;font-weight:600}
+.film.empty svg{width:64px;fill:currentColor}.film.empty p{margin:0}
+.embed{width:100%;height:min(620px,75vh);border:0;border-radius:12px;background:#fff}
